@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator pothos {
+  provider     = "prisma-pothos-types"
+  clientOutput = "@prisma/client"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Profile {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  title     String
+  tagline   String
+  bio       String
+  email     String
+  location  String?
+  avatarUrl String?
+  resumeUrl String?
+  github    String?
+  linkedin  String?
+  twitter   String?
+  instagram String?
+  dribbble  String?
+  updatedAt DateTime @updatedAt
+}
+
+enum SkillCategory {
+  LANGUAGE
+  FRAMEWORK
+  TOOL
+  DATABASE
+  DESIGN
+  OTHER
+}
+
+model Skill {
+  id        String        @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  category  SkillCategory
+  iconUrl   String?
+  order     Int           @default(0)
+  createdAt DateTime      @default(now())
+}
+
+model Service {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String   @unique
+  title       String
+  description String
+  icon        String?
+  features    String[]
+  order       Int      @default(0)
+  featured    Boolean  @default(true)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String   @unique
+  title       String
+  summary     String
+  description String
+  role        String
+  year        Int
+  liveUrl     String?
+  repoUrl     String?
+  coverImage  String
+  gallery     String[]
+  techStack   String[]
+  order       Int      @default(0)
+  featured    Boolean  @default(false)
+  published   Boolean  @default(true)
+  metaTitle   String?
+  metaDesc    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Experience {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  company     String
+  role        String
+  location    String?
+  startDate   DateTime
+  endDate     DateTime?
+  description String?
+  bullets     String[]
+  companyUrl  String?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String
+  subject   String?
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Education {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  school      String
+  degree      String
+  range       String
+  location    String?
+  description String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Certification {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  issuer        String
+  year          String
+  credentialUrl String?
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
