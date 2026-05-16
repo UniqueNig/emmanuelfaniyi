@@ -38,7 +38,7 @@ export default function OpengraphImage() {
               background: "#2d5bff",
             }}
           />
-          emmanuelfaniyi.com
+          emmanuelfaniyi.vercel.app
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
