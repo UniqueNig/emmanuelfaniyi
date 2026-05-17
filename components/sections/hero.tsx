@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowDown, Download } from "lucide-react";
 import type { Profile } from "@prisma/client";
 import { Reveal } from "@/components/ui/reveal";
+import { forceDownloadUrl } from "@/lib/download-url";
 
 type Props = { profile: Profile | null };
 
@@ -72,9 +73,10 @@ export function Hero({ profile }: Props) {
               </Link>
               {profile?.resumeUrl && (
                 <a
-                  href={profile.resumeUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
+                  href={forceDownloadUrl(
+                    profile.resumeUrl,
+                    `${name.replace(/\s+/g, "_")}_CV`
+                  )}
                   download
                   className="group inline-flex items-center gap-2 px-1 text-sm font-medium text-[color:var(--muted)] transition-colors hover:text-brand-500"
                 >

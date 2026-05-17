@@ -17,6 +17,7 @@ import { ExperienceSection } from "@/components/sections/experience-section";
 import { EducationSection } from "@/components/sections/education-section";
 import { CertificationsSection } from "@/components/sections/certifications-section";
 import { CtaSection } from "@/components/sections/cta-section";
+import { forceDownloadUrl } from "@/lib/download-url";
 
 export const metadata: Metadata = {
   title: "About",
@@ -101,9 +102,10 @@ export default async function AboutPage() {
                 )}
                 {profile?.resumeUrl && (
                   <a
-                    href={profile.resumeUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
+                    href={forceDownloadUrl(
+                      profile.resumeUrl,
+                      `${profile.name.replace(/\s+/g, "_")}_CV`
+                    )}
                     download
                     className="group inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-transform hover:-translate-y-0.5"
                   >
