@@ -91,3 +91,46 @@ body {
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
 }
+
+/* react-international-phone theming — match our dark/light vars */
+.react-international-phone-input-container {
+  --react-international-phone-height: 42px;
+  --react-international-phone-background-color: var(--background);
+  --react-international-phone-text-color: var(--foreground);
+  --react-international-phone-font-size: 14px;
+  --react-international-phone-border-radius: 8px;
+  --react-international-phone-border-color: var(--border);
+  --react-international-phone-country-selector-background-color: var(--background);
+  --react-international-phone-country-selector-background-color-hover: var(--surface);
+  --react-international-phone-country-selector-arrow-color: var(--muted);
+  --react-international-phone-flag-width: 22px;
+  --react-international-phone-flag-height: 22px;
+  --react-international-phone-dropdown-item-background-color: var(--surface);
+  --react-international-phone-dropdown-item-text-color: var(--foreground);
+  --react-international-phone-dropdown-item-dropdown-arrow-color: var(--muted);
+  --react-international-phone-selected-dropdown-item-background-color: var(--brand-500, #2d5bff)/10;
+  --react-international-phone-selected-dropdown-item-text-color: var(--foreground);
+  --react-international-phone-dropdown-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  width: 100%;
+}
+
+.react-international-phone-input-container .react-international-phone-input {
+  width: 100%;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.react-international-phone-input-container .react-international-phone-input:focus {
+  border-color: var(--color-brand-500);
+  outline: none;
+}
+
+.react-international-phone-input-container .react-international-phone-country-selector-button {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+.react-international-phone-input-container .react-international-phone-country-selector-button:focus {
+  outline: none;
+  border-color: var(--color-brand-500);
+}

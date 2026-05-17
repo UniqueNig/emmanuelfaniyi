@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "urql";
-import { Trash2, MailOpen, Mail, ChevronDown } from "lucide-react";
+import { Trash2, MailOpen, Mail, ChevronDown, Phone, MessageCircle } from "lucide-react";
 import type { ContactMessage } from "@prisma/client";
 import { Confirm } from "@/components/admin/ui/confirm";
 import { useToast } from "@/components/admin/ui/toast";
 import { cn } from "@/lib/cn";
+import { whatsappLink, telLink } from "@/lib/phone";
 
 const MARK_READ = `mutation MarkRead($id: String!, $read: Boolean!) { markMessageRead(id: $id, read: $read) { id read } }`;
 const DELETE_MSG = `mutation DeleteMessage($id: String!) { deleteMessage(id: $id) }`;
@@ -113,16 +114,43 @@ export function MessagesList({ messages }: { messages: ContactMessage[] }) {
 
               {open && (
                 <div className="border-t border-[color:var(--border)] px-5 py-4">
+                  {m.phone && (
+                    <p className="mb-3 inline-flex items-center gap-2 rounded-lg bg-[color:var(--background)] px-3 py-1.5 text-xs text-[color:var(--muted)]">
+                      <Phone size={12} />
+                      <span className="font-mono text-foreground">{m.phone}</span>
+                    </p>
+                  )}
                   <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
                     {m.message}
                   </pre>
-                  <div className="mt-4 flex items-center gap-2">
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
                     <a
                       href={`mailto:${m.email}?subject=Re: ${encodeURIComponent(m.subject ?? "your message")}`}
                       className="inline-flex items-center gap-2 rounded-lg border border-[color:var(--border)] px-3 py-1.5 text-xs hover:border-brand-500/40"
                     >
-                      Reply
+                      <Mail size={12} />
+                      Email
                     </a>
+                    {m.phone && whatsappLink(m.phone) && (
+                      <a
+                        href={whatsappLink(m.phone)!}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#25d36644] px-3 py-1.5 text-xs text-[#25d366] hover:bg-[#25d366]/10"
+                      >
+                        <MessageCircle size={12} />
+                        WhatsApp
+                      </a>
+                    )}
+                    {m.phone && telLink(m.phone) && (
+                      <a
+                        href={telLink(m.phone)!}
+                        className="inline-flex items-center gap-2 rounded-lg border border-[color:var(--border)] px-3 py-1.5 text-xs hover:border-brand-500/40"
+                      >
+                        <Phone size={12} />
+                        Call
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => onToggleRead(m.id, m.read)}

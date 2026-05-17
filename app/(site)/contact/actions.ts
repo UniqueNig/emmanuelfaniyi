@@ -11,6 +11,10 @@ import {
 const schema = z.object({
   name: z.string().min(1, "Name is required").max(120),
   email: z.string().email("Enter a valid email").max(200),
+  phone: z
+    .string()
+    .min(1, "Phone number is required")
+    .regex(/^\+\d{6,18}$/, "Enter a valid phone number with country code"),
   subject: z.string().max(160).optional(),
   message: z.string().min(10, "Message must be at least 10 characters").max(5000),
 });
@@ -27,6 +31,7 @@ export async function submitContact(
   const raw = {
     name: String(formData.get("name") ?? "").trim(),
     email: String(formData.get("email") ?? "").trim(),
+    phone: String(formData.get("phone") ?? "").trim(),
     subject: String(formData.get("subject") ?? "").trim() || undefined,
     message: String(formData.get("message") ?? "").trim(),
   };
@@ -63,6 +68,7 @@ export async function submitContact(
       const payload = {
         name: parsed.data.name,
         email: parsed.data.email,
+        phone: parsed.data.phone,
         subject: parsed.data.subject,
         message: parsed.data.message,
         siteUrl,

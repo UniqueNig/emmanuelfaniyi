@@ -1,3 +1,5 @@
+import { whatsappLink, telLink } from "../phone";
+
 function escape(s: string) {
   return s
     .replace(/&/g, "&amp;")
@@ -10,6 +12,7 @@ function escape(s: string) {
 type Payload = {
   name: string;
   email: string;
+  phone?: string;
   subject?: string;
   message: string;
   siteUrl: string;
@@ -18,6 +21,7 @@ type Payload = {
 export function contactNotificationHtml({
   name,
   email,
+  phone,
   subject,
   message,
   siteUrl,
@@ -26,7 +30,34 @@ export function contactNotificationHtml({
   const safeMessage = escape(message).replace(/\n/g, "<br/>");
   const safeName = escape(name);
   const safeEmail = escape(email);
+  const safePhone = phone ? escape(phone) : "";
   const safeSubject = subject ? escape(subject) : "(no subject)";
+  const waUrl = phone ? whatsappLink(phone) : null;
+  const callUrl = phone ? telLink(phone) : null;
+
+  const phoneRow = phone
+    ? `<tr>
+        <td style="padding:0 0 12px;color:#87878f;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;">Phone</td>
+        <td style="padding:0 0 12px;color:#f7f7f8;font-size:14px;">
+          <strong>${safePhone}</strong>
+          ${
+            waUrl
+              ? `&nbsp;·&nbsp;<a href="${waUrl}" style="color:#2d5bff;text-decoration:none;">WhatsApp</a>`
+              : ""
+          }${
+            callUrl
+              ? `&nbsp;·&nbsp;<a href="${callUrl}" style="color:#2d5bff;text-decoration:none;">Call</a>`
+              : ""
+          }
+        </td>
+      </tr>`
+    : "";
+
+  const phoneCta = waUrl
+    ? `&nbsp;<a href="${waUrl}" style="display:inline-block;padding:10px 18px;border:1px solid #25d36644;color:#25d366;border-radius:999px;text-decoration:none;font-size:13px;font-weight:500;">
+        WhatsApp ${safeName.split(" ")[0]}
+      </a>`
+    : "";
 
   return `<!doctype html>
 <html lang="en">
@@ -61,6 +92,7 @@ export function contactNotificationHtml({
                       &nbsp;<a href="mailto:${safeEmail}" style="color:#2d5bff;text-decoration:none;">&lt;${safeEmail}&gt;</a>
                     </td>
                   </tr>
+                  ${phoneRow}
                   <tr>
                     <td style="padding:0 0 12px;color:#87878f;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;">Subject</td>
                     <td style="padding:0 0 12px;color:#f7f7f8;font-size:14px;">${safeSubject}</td>
@@ -76,7 +108,7 @@ export function contactNotificationHtml({
                     <td>
                       <a href="mailto:${safeEmail}?subject=Re:%20${encodeURIComponent(safeSubject)}" style="display:inline-block;padding:10px 18px;background:#2d5bff;color:#ffffff;border-radius:999px;text-decoration:none;font-size:13px;font-weight:500;">
                         Reply to ${safeName.split(" ")[0]}
-                      </a>
+                      </a>${phoneCta}
                       &nbsp;
                       <a href="${adminUrl}" style="display:inline-block;padding:10px 18px;border:1px solid #27272a;color:#f7f7f8;border-radius:999px;text-decoration:none;font-size:13px;font-weight:500;">
                         Open in admin
@@ -103,20 +135,30 @@ export function contactNotificationHtml({
 export function contactNotificationText({
   name,
   email,
+  phone,
   subject,
   message,
   siteUrl,
 }: Payload): string {
-  return [
+  const lines = [
     `New message from your portfolio`,
     ``,
     `From:    ${name} <${email}>`,
+  ];
+  if (phone) {
+    const waUrl = whatsappLink(phone);
+    lines.push(
+      `Phone:   ${phone}${waUrl ? ` (WhatsApp: ${waUrl})` : ""}`
+    );
+  }
+  lines.push(
     `Subject: ${subject ?? "(no subject)"}`,
     ``,
     `${message}`,
     ``,
     `--`,
     `Reply directly to this email, or view in admin:`,
-    `${siteUrl}/admin/messages`,
-  ].join("\n");
+    `${siteUrl}/admin/messages`
+  );
+  return lines.join("\n");
 }

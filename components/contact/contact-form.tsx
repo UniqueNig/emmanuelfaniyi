@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Loader2, Send } from "lucide-react";
+import { PhoneInput } from "react-international-phone";
+import "react-international-phone/style.css";
 import { cn } from "@/lib/cn";
 import { submitContact, type ContactState } from "@/app/(site)/contact/actions";
 
@@ -38,6 +40,7 @@ function FieldError({ messages }: { messages?: string[] }) {
 
 export function ContactForm({ compact = false }: { compact?: boolean }) {
   const [state, formAction] = useActionState(submitContact, initialState);
+  const [phone, setPhone] = useState("");
   const fe = state.status === "error" ? state.fieldErrors : undefined;
 
   if (state.status === "success") {
@@ -83,16 +86,35 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
 
-      <div>
-        <label htmlFor="subject" className="mb-1.5 block text-xs font-medium text-[color:var(--muted)]">
-          Subject <span className="text-[color:var(--muted)]/60">(optional)</span>
-        </label>
-        <input
-          id="subject"
-          name="subject"
-          className="w-full rounded-lg border border-[color:var(--border)] bg-[color:var(--background)] px-3 py-2.5 text-sm transition-colors focus:border-brand-500 focus:outline-none"
-        />
-        <FieldError messages={fe?.subject} />
+      <div className={cn("grid gap-4", !compact && "md:grid-cols-2")}>
+        <div>
+          <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-[color:var(--muted)]">
+            Phone
+          </label>
+          <PhoneInput
+            defaultCountry="ng"
+            value={phone}
+            onChange={(p) => setPhone(p)}
+            inputProps={{
+              id: "phone",
+              autoComplete: "tel",
+            }}
+          />
+          {/* Hidden input so the server action picks up the E.164 value via formData */}
+          <input type="hidden" name="phone" value={phone} />
+          <FieldError messages={fe?.phone} />
+        </div>
+        <div>
+          <label htmlFor="subject" className="mb-1.5 block text-xs font-medium text-[color:var(--muted)]">
+            Subject <span className="text-[color:var(--muted)]/60">(optional)</span>
+          </label>
+          <input
+            id="subject"
+            name="subject"
+            className="w-full rounded-lg border border-[color:var(--border)] bg-[color:var(--background)] px-3 py-2.5 text-sm transition-colors focus:border-brand-500 focus:outline-none"
+          />
+          <FieldError messages={fe?.subject} />
+        </div>
       </div>
 
       <div>
