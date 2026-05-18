@@ -12,7 +12,8 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "setup:avatar": "tsx scripts/setup-avatar.ts",
-    "generate:cv": "tsx scripts/generate-cv.ts"
+    "generate:cv": "tsx scripts/generate-cv.ts",
+    "generate:qr": "tsx scripts/generate-qr.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -47,12 +48,14 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
     "@types/pdfkit": "^0.17.6",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
     "pdfkit": "^0.18.0",
     "prisma": "^6.19.3",
+    "qrcode": "^1.5.4",
     "tailwindcss": "^4",
     "tsx": "^4.22.0",
     "typescript": "^5"
