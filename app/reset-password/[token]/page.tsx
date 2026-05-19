@@ -32,7 +32,7 @@ export default async function ResetPasswordPage({
           href="/"
           className="font-mono text-sm font-semibold tracking-tight"
         >
-          portfolio<span className="text-brand-500">.</span>builder
+          folo<span className="text-brand-500">nest</span>
         </Link>
       </header>
 

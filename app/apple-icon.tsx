@@ -6,7 +6,7 @@ export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
 /**
- * 180×180 Apple touch icon — generic Portfolio Builder mark. Mirrors icon.tsx
+ * 180×180 Apple touch icon — generic Folonest mark. Mirrors icon.tsx
  * for iOS home-screen pins on non-tenant routes.
  */
 export default function AppleIcon() {
@@ -27,7 +27,7 @@ export default function AppleIcon() {
           borderRadius: 32,
         }}
       >
-        P
+        F
       </div>
     ),
     { ...size }

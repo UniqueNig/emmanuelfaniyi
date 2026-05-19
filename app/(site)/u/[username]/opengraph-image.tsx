@@ -61,7 +61,7 @@ export default async function OpengraphImage({
   const tagline =
     profile?.tagline?.trim() ||
     profile?.bio?.trim().slice(0, 140) ||
-    "Built with Portfolio Builder.";
+    "Built with Folonest.";
   const theme = resolveTheme(profile?.accent);
   const accent = theme?.scale[500] ?? DEFAULT_ACCENT;
   const avatarUrl = absoluteAvatarUrl(profile?.avatarUrl);

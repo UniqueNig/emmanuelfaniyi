@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 const ACCENT = "#2d5bff";
 
-export const alt = "Portfolio Builder — Ship a developer-grade portfolio in minutes";
+export const alt = "Folonest — Your portfolio finds its home";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -44,7 +44,7 @@ export default function OpengraphImage() {
               background: ACCENT,
             }}
           />
-          <span style={{ fontFamily: "monospace" }}>portfolio.builder</span>
+          <span style={{ fontFamily: "monospace" }}>folonest</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -57,7 +57,7 @@ export default function OpengraphImage() {
               letterSpacing: -2,
             }}
           >
-            Your portfolio,
+            Your portfolio
           </div>
           <div
             style={{
@@ -69,11 +69,11 @@ export default function OpengraphImage() {
               color: ACCENT,
             }}
           >
-            live in minutes.
+            finds its home.
           </div>
           <div style={{ fontSize: 32, color: "#b1b1b9", maxWidth: 900 }}>
-            A developer-grade portfolio with a built-in admin panel. No code.
-            No redeploys.
+            A beautiful, SEO-friendly portfolio with a built-in admin panel.
+            No code. No redeploys.
           </div>
         </div>
 

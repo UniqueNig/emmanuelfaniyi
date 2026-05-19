@@ -23,13 +23,14 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Portfolio Builder — Ship a developer-grade portfolio in minutes",
-    template: "%s — Portfolio Builder",
+    default: "Folonest — Your portfolio finds its home",
+    template: "%s — Folonest",
   },
   description:
-    "Build a beautiful, SEO-friendly portfolio with a built-in admin panel. No code, no redeploys — sign up, fill it in, share your link.",
+    "Folonest is where your portfolio finds its home. Beautiful, SEO-friendly portfolios with a built-in admin panel. No code, no redeploys — sign up, fill it in, share your link.",
   keywords: [
-    "Portfolio Builder",
+    "Folonest",
+    "Portfolio builder",
     "Portfolio website",
     "Developer portfolio",
     "Designer portfolio",
@@ -39,16 +40,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "Portfolio Builder",
-    title: "Portfolio Builder — Ship a developer-grade portfolio in minutes",
+    siteName: "Folonest",
+    title: "Folonest — Your portfolio finds its home",
     description:
-      "Build a beautiful, SEO-friendly portfolio with a built-in admin panel. Free while in early access.",
+      "Beautiful, SEO-friendly portfolios with a built-in admin panel. Free while in early access.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Portfolio Builder — Ship a developer-grade portfolio in minutes",
+    title: "Folonest — Your portfolio finds its home",
     description:
-      "Build a beautiful, SEO-friendly portfolio with a built-in admin panel.",
+      "Beautiful, SEO-friendly portfolios with a built-in admin panel.",
   },
   robots: { index: true, follow: true },
 };

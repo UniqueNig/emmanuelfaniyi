@@ -33,7 +33,7 @@ export default async function LoginPage({
     <div className="flex min-h-screen flex-col">
       <header className="px-6 py-4">
         <Link href="/" className="font-mono text-sm font-semibold tracking-tight">
-          portfolio<span className="text-brand-500">.</span>builder
+          folo<span className="text-brand-500">nest</span>
         </Link>
       </header>
 

@@ -47,9 +47,9 @@ export function verifyEmailHtml({
             <tr>
               <td style="padding:24px 32px;font-size:14px;line-height:1.6;color:#ededef;">
                 <p style="margin:0 0 16px;">
-                  Thanks for signing up for Portfolio Builder. Click the
-                  button below to verify your email address. The link is valid
-                  for ${expiresInHours} hours.
+                  Thanks for signing up for Folonest — where your portfolio
+                  finds its home. Click the button below to verify your email
+                  address. The link is valid for ${expiresInHours} hours.
                 </p>
 
                 <p style="margin:24px 0;">
@@ -92,7 +92,7 @@ export function verifyEmailText({
   return [
     `Welcome, ${username}.`,
     ``,
-    `Thanks for signing up for Portfolio Builder. Open this link to verify your email.`,
+    `Thanks for signing up for Folonest. Open this link to verify your email.`,
     `It's valid for ${expiresInHours} hours:`,
     ``,
     `${verifyUrl}`,

@@ -17,7 +17,7 @@ export default function NotFound() {
             href="/"
             className="font-mono text-base font-semibold tracking-tight"
           >
-            portfolio<span className="text-brand-500">.</span>builder
+            folo<span className="text-brand-500">nest</span>
           </Link>
         </div>
       </header>
@@ -71,7 +71,7 @@ export default function NotFound() {
               href="/signup"
               className="group inline-flex items-center gap-2 rounded-full border border-[color:var(--border)] px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-[color:var(--surface)]"
             >
-              Build a portfolio
+              Build your portfolio
               <ArrowRight
                 size={14}
                 className="transition-transform group-hover:translate-x-0.5"

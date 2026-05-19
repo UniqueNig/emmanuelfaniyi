@@ -6,8 +6,8 @@ export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
 
 /**
- * Root favicon — generic Portfolio Builder mark. Shown on marketing, login,
- * signup, /explore, /admin, /platform — anywhere there's no per-user context.
+ * Root favicon — generic Folonest mark. Shown on marketing, login, signup,
+ * /explore, /admin, /platform — anywhere there's no per-user context.
  * Tenant portfolios at /u/<name> have their own icon.tsx that overrides this.
  */
 export default function Icon() {
@@ -28,7 +28,7 @@ export default function Icon() {
           borderRadius: 4,
         }}
       >
-        P
+        F
       </div>
     ),
     { ...size }

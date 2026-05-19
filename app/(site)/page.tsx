@@ -6,9 +6,9 @@ import { redirect } from "next/navigation";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 
 export const metadata: Metadata = {
-  title: "Portfolio Builder — Ship a developer-grade portfolio in minutes",
+  title: "Folonest — Your portfolio finds its home",
   description:
-    "Build a beautiful, SEO-friendly portfolio with a built-in admin panel. No code. No redeploys. Just sign up, fill it in, share your link.",
+    "Folonest is where your portfolio finds its home. Beautiful, SEO-friendly portfolios with a built-in admin panel. No code, no redeploys. Sign up, fill it in, share your link.",
 };
 
 export default async function MarketingLanding() {
@@ -25,7 +25,7 @@ export default async function MarketingLanding() {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-[color:var(--background)]/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link href="/" className="font-mono text-base font-semibold tracking-tight">
-            portfolio<span className="text-brand-500">.</span>builder
+            folo<span className="text-brand-500">nest</span>
           </Link>
           <nav className="flex items-center gap-2">
             <Link
@@ -71,16 +71,17 @@ export default async function MarketingLanding() {
             </Reveal>
             <Reveal delay={0.08}>
               <h1 className="mt-6 text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
-                Your portfolio,
+                Your portfolio
                 <br />
-                <span className="text-brand-500">live in minutes.</span>
+                <span className="text-brand-500">finds its home.</span>
               </h1>
             </Reveal>
             <Reveal delay={0.16}>
               <p className="mx-auto mt-6 max-w-2xl text-base text-[color:var(--muted)] md:text-lg">
-                A developer-grade portfolio site with a built-in admin panel.
-                Add your projects, services, experience, and contact form — all
-                without touching code or redeploying.
+                A beautiful portfolio with a built-in admin panel — for
+                developers, designers, marketers, analysts, and anyone with
+                work worth showing. Add your projects, services, experience,
+                and contact form, all without touching code.
               </p>
             </Reveal>
             <Reveal delay={0.24}>
@@ -207,7 +208,7 @@ export default async function MarketingLanding() {
         <footer className="border-t border-[color:var(--border)]">
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-[color:var(--muted)] sm:flex-row sm:items-center">
             <p>
-              portfolio<span className="text-brand-500">.</span>builder ·{" "}
+              folo<span className="text-brand-500">nest</span> ·{" "}
               {new Date().getFullYear()}
             </p>
             <div className="flex gap-4">
@@ -231,18 +232,18 @@ export default async function MarketingLanding() {
 const FEATURES = [
   {
     icon: Code2,
-    title: "Looks like you coded it",
-    body: "Dark cobalt aesthetic, real motion, SEO meta + sitemap. Designed by developers, for developers.",
+    title: "Looks like you spent weeks on it",
+    body: "Polished aesthetic, real motion, SEO meta + sitemap. Picks up your accent color, your name, your work — and renders like a hand-built site.",
   },
   {
     icon: Sparkles,
     title: "Live admin panel",
-    body: "Edit your bio, projects, services, experience, education, certifications — and watch the public site update instantly.",
+    body: "Edit your bio, projects, services, experience, education, certifications, skills — and watch your public portfolio update instantly.",
   },
   {
     icon: Rocket,
     title: "Ship in minutes",
-    body: "Sign up, pick your username, fill in your story. Your portfolio is live at portfoliobuilder.com/u/your-name.",
+    body: "Sign up, pick your username, fill in your story. Your portfolio is live at folonest.com/u/your-name.",
   },
 ];
 
@@ -253,10 +254,10 @@ const STEPS = [
   },
   {
     title: "Fill in your story",
-    body: "Bio, photo, projects, services, experience — all from one admin panel. No code.",
+    body: "Bio, photo, projects, services, experience, skills — all from one admin panel. No code.",
   },
   {
     title: "Share your link",
-    body: "Your portfolio lives at portfoliobuilder.com/u/your-name. Edit anytime, no redeploy.",
+    body: "Your portfolio lives at folonest.com/u/your-name. Edit anytime, no redeploy.",
   },
 ];

@@ -9,7 +9,7 @@ import { PortfolioGrid } from "./portfolio-grid";
 export const metadata: Metadata = {
   title: "Explore portfolios",
   description:
-    "Browse public portfolios built with Portfolio Builder. Developers, designers, engineers, and more.",
+    "Browse public portfolios built with Folonest. Developers, designers, marketers, analysts, and more.",
 };
 
 export default async function ExplorePage() {
@@ -27,7 +27,7 @@ export default async function ExplorePage() {
             href="/"
             className="font-mono text-base font-semibold tracking-tight"
           >
-            portfolio<span className="text-brand-500">.</span>builder
+            folo<span className="text-brand-500">nest</span>
           </Link>
           <nav className="flex items-center gap-2">
             <Link
@@ -65,8 +65,8 @@ export default async function ExplorePage() {
               Explore <span className="text-brand-500">portfolios</span>
             </h1>
             <p className="mt-4 text-base text-[color:var(--muted)]">
-              Real people building real things with Portfolio Builder. Click in
-              to see their work.
+              Real people building real things with Folonest. Click in to see
+              their work.
             </p>
           </div>
 
