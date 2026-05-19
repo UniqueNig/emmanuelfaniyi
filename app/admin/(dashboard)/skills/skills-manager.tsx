@@ -1,12 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "urql";
 import Image from "next/image";
-import { Plus, Trash2, Check } from "lucide-react";
+import { Plus, Trash2, Check, Search } from "lucide-react";
 import type { Skill, SkillCategory } from "@prisma/client";
-import type { CatalogSkill } from "@/lib/skills-catalog";
+import {
+  type CatalogSkill,
+  CATEGORY_LABELS,
+  CATEGORY_ORDER,
+  isMonochromeIcon,
+} from "@/lib/skills-catalog";
 import { Button } from "@/components/admin/ui/button";
 import { Field, Input, Label, Select } from "@/components/admin/ui/field";
 import { Confirm } from "@/components/admin/ui/confirm";
@@ -28,14 +33,7 @@ const DELETE_SKILL = `
   }
 `;
 
-const CATEGORIES: SkillCategory[] = [
-  "LANGUAGE",
-  "FRAMEWORK",
-  "DATABASE",
-  "TOOL",
-  "DESIGN",
-  "OTHER",
-];
+const CATEGORIES: SkillCategory[] = CATEGORY_ORDER;
 
 export function SkillsManager({
   skills,
@@ -52,6 +50,7 @@ export function SkillsManager({
 
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const [custom, setCustom] = useState({
     name: "",
     category: "FRAMEWORK" as SkillCategory,
@@ -59,6 +58,18 @@ export function SkillsManager({
   });
 
   const existingNames = new Set(skills.map((s) => s.name));
+
+  // Pre-filter the catalog by the search term so the render below is dumb.
+  const filteredCatalog = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return catalog;
+    return catalog.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q) ||
+        c.key.includes(q)
+    );
+  }, [catalog, query]);
 
   const onAddCatalog = async (key: string) => {
     setBusyKey(key);
@@ -101,10 +112,13 @@ export function SkillsManager({
     }
   };
 
-  const grouped = catalog.reduce<Record<string, CatalogSkill[]>>((acc, s) => {
-    (acc[s.category] ||= []).push(s);
-    return acc;
-  }, {});
+  const grouped = filteredCatalog.reduce<Record<string, CatalogSkill[]>>(
+    (acc, s) => {
+      (acc[s.category] ||= []).push(s);
+      return acc;
+    },
+    {}
+  );
 
   return (
     <div className="flex flex-col gap-10">
@@ -130,7 +144,10 @@ export function SkillsManager({
                     alt=""
                     width={14}
                     height={14}
-                    className="size-3.5"
+                    className={
+                      "size-3.5" +
+                      (isMonochromeIcon(s.iconUrl) ? " dark:invert" : "")
+                    }
                     unoptimized
                   />
                 ) : (
@@ -153,48 +170,80 @@ export function SkillsManager({
 
       {/* Catalog picker */}
       <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[color:var(--muted)]">
-          Add from catalog
-        </h2>
-        <div className="flex flex-col gap-6">
-          {Object.entries(grouped).map(([cat, items]) => (
-            <div key={cat}>
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[color:var(--muted)]">
-                {cat}
-              </p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-                {items.map((c) => {
-                  const added = existingNames.has(c.name);
-                  const busy = busyKey === c.key;
-                  return (
-                    <button
-                      key={c.key}
-                      type="button"
-                      disabled={added || busy}
-                      onClick={() => onAddCatalog(c.key)}
-                      className={`group flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-all ${
-                        added
-                          ? "border-brand-500/30 bg-brand-500/5 text-brand-500"
-                          : "border-[color:var(--border)] bg-[color:var(--surface)] hover:-translate-y-0.5 hover:border-brand-500/40"
-                      }`}
-                    >
-                      <Image
-                        src={c.iconUrl}
-                        alt=""
-                        width={18}
-                        height={18}
-                        className="size-4 shrink-0"
-                        unoptimized
-                      />
-                      <span className="flex-1 truncate">{c.name}</span>
-                      {added && <Check size={14} className="shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-[color:var(--muted)]">
+            Add from catalog
+          </h2>
+          <span className="text-xs text-[color:var(--muted)]">
+            {filteredCatalog.length} of {catalog.length}
+          </span>
         </div>
+
+        {/* Search across all disciplines — works on name, key, or category. */}
+        <div className="relative mb-5">
+          <Search
+            size={14}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--muted)]"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search skills, tools, software, platforms…"
+            className="w-full rounded-lg border border-[color:var(--border)] bg-[color:var(--background)] py-2.5 pl-9 pr-4 text-sm transition-colors focus:border-brand-500 focus:outline-none"
+            aria-label="Search catalog"
+          />
+        </div>
+
+        {filteredCatalog.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[color:var(--border)] p-6 text-center text-sm text-[color:var(--muted)]">
+            Nothing matches &ldquo;{query}&rdquo;. Add it as a custom skill
+            below.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-6">
+            {CATEGORIES.filter((cat) => grouped[cat]?.length).map((cat) => (
+              <div key={cat}>
+                <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[color:var(--muted)]">
+                  {CATEGORY_LABELS[cat]}
+                </p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                  {grouped[cat].map((c) => {
+                    const added = existingNames.has(c.name);
+                    const busy = busyKey === c.key;
+                    return (
+                      <button
+                        key={c.key}
+                        type="button"
+                        disabled={added || busy}
+                        onClick={() => onAddCatalog(c.key)}
+                        className={`group flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-all ${
+                          added
+                            ? "border-brand-500/30 bg-brand-500/5 text-brand-500"
+                            : "border-[color:var(--border)] bg-[color:var(--surface)] hover:-translate-y-0.5 hover:border-brand-500/40"
+                        }`}
+                      >
+                        <Image
+                          src={c.iconUrl}
+                          alt=""
+                          width={18}
+                          height={18}
+                          className={
+                            "size-4 shrink-0" +
+                            (isMonochromeIcon(c.iconUrl) ? " dark:invert" : "")
+                          }
+                          unoptimized
+                        />
+                        <span className="flex-1 truncate">{c.name}</span>
+                        {added && <Check size={14} className="shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Custom skill */}

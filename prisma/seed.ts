@@ -17,14 +17,19 @@ async function main() {
     throw new Error("ADMIN_PASSWORD must be at least 8 characters.");
   }
 
-  // ─── Admin user ───────────────────────────────────────────────────────
+  // ─── First user (Emmanuel) ────────────────────────────────────────────
   const passwordHash = await bcrypt.hash(password, 12);
-  const admin = await prisma.adminUser.upsert({
+  const user = await prisma.user.upsert({
     where: { email },
     update: { passwordHash },
-    create: { email, passwordHash },
+    create: {
+      email,
+      passwordHash,
+      username: "emmanuel",
+      emailVerified: true,
+    },
   });
-  console.log(`[seed] AdminUser ready: ${admin.email}`);
+  console.log(`[seed] User ready: ${user.username} (${user.email})`);
 
   // ─── Profile (single row) ─────────────────────────────────────────────
   const existingProfile = await prisma.profile.findFirst();

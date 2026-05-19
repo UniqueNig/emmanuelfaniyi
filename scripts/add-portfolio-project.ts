@@ -43,7 +43,7 @@ async function main() {
     metaDesc: null,
   };
 
-  const existing = await prisma.project.findUnique({ where: { slug } });
+  const existing = await prisma.project.findFirst({ where: { slug } });
   if (existing) {
     await prisma.project.update({ where: { id: existing.id }, data });
     console.log(`[portfolio] Updated existing project: ${data.title}`);

@@ -6,7 +6,7 @@ import { Loader2, Send } from "lucide-react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import { cn } from "@/lib/cn";
-import { submitContact, type ContactState } from "@/app/(site)/contact/actions";
+import { submitContact, type ContactState } from "@/lib/actions/contact";
 
 const initialState: ContactState = { status: "idle" };
 
@@ -38,7 +38,9 @@ function FieldError({ messages }: { messages?: string[] }) {
   return <p className="mt-1 text-xs text-red-500">{messages[0]}</p>;
 }
 
-export function ContactForm({ compact = false }: { compact?: boolean }) {
+type Props = { compact?: boolean; targetUsername: string };
+
+export function ContactForm({ compact = false, targetUsername }: Props) {
   const [state, formAction] = useActionState(submitContact, initialState);
   const [phone, setPhone] = useState("");
   const fe = state.status === "error" ? state.fieldErrors : undefined;
@@ -56,6 +58,7 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      <input type="hidden" name="targetUsername" value={targetUsername} />
       <div className={cn("grid gap-4", !compact && "md:grid-cols-2")}>
         <div>
           <label htmlFor="name" className="mb-1.5 block text-xs font-medium text-[color:var(--muted)]">
@@ -100,7 +103,6 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
               autoComplete: "tel",
             }}
           />
-          {/* Hidden input so the server action picks up the E.164 value via formData */}
           <input type="hidden" name="phone" value={phone} />
           <FieldError messages={fe?.phone} />
         </div>

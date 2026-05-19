@@ -39,6 +39,7 @@ type Form = {
   coverImage: string;
   gallery: string[];
   techStack: string[];
+  tags: string[];
   order: number;
   featured: boolean;
   published: boolean;
@@ -59,6 +60,7 @@ function toForm(p: Project | null): Form {
     coverImage: p?.coverImage ?? "",
     gallery: p?.gallery ?? [],
     techStack: p?.techStack ?? [],
+    tags: p?.tags ?? [],
     order: p?.order ?? 0,
     featured: p?.featured ?? false,
     published: p?.published ?? true,
@@ -96,6 +98,7 @@ export function ProjectForm({ initial }: { initial: Project | null }) {
       coverImage: form.coverImage,
       gallery: form.gallery,
       techStack: form.techStack,
+      tags: form.tags,
       order: form.order,
       featured: form.featured,
       published: form.published,
@@ -245,6 +248,16 @@ export function ProjectForm({ initial }: { initial: Project | null }) {
             value={form.techStack}
             onChange={(next) => set("techStack", next)}
             placeholder="e.g. Next.js"
+          />
+        </Field>
+        <Field>
+          <Label hint="high-level category — visitors use these to filter your projects">
+            Tags
+          </Label>
+          <TagInput
+            value={form.tags}
+            onChange={(next) => set("tags", next)}
+            placeholder="e.g. Web, Mobile, AI, Brand Design"
           />
         </Field>
       </section>

@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/prisma";
+import { verifySession } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/page-header";
 import { CertificationsManager } from "./certifications-manager";
 
 export default async function CertificationsAdminPage() {
+  const session = await verifySession();
   const items = await prisma.certification.findMany({
+    where: { userId: session.sub },
     orderBy: [{ order: "asc" }, { createdAt: "desc" }],
   });
 

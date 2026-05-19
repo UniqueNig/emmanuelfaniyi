@@ -4,10 +4,11 @@ import type { Profile, Skill } from "@prisma/client";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SkillBadge } from "@/components/ui/skill-badge";
+import { tenantHref } from "@/lib/tenants";
 
-type Props = { profile: Profile | null; skills: Skill[] };
+type Props = { profile: Profile | null; skills: Skill[]; username: string };
 
-export function AboutSummary({ profile, skills }: Props) {
+export function AboutSummary({ profile, skills, username }: Props) {
   return (
     <section
       id="about"
@@ -45,7 +46,7 @@ export function AboutSummary({ profile, skills }: Props) {
 
           <Reveal>
             <Link
-              href="/about"
+              href={tenantHref(username, "/about")}
               className="group inline-flex items-center gap-2 text-sm font-medium text-brand-500 hover:underline"
             >
               More about me

@@ -13,8 +13,17 @@ const EducationInput = builder.inputType("EducationInput", {
   }),
 });
 
-function invalidate() {
+function invalidate(userId: string) {
   revalidateTag("education-list", { expire: 0 });
+  revalidateTag(`education-list:user:${userId}`, { expire: 0 });
+}
+
+async function assertOwnsEducation(id: string, userId: string) {
+  const exists = await prisma.education.findFirst({
+    where: { id, userId },
+    select: { id: true },
+  });
+  if (!exists) throw new Error("NOT_FOUND_OR_FORBIDDEN");
 }
 
 builder.mutationField("createEducation", (t) =>
@@ -22,11 +31,16 @@ builder.mutationField("createEducation", (t) =>
     type: "Education",
     args: { input: t.arg({ type: EducationInput, required: true }) },
     resolve: async (query, _root, { input }, ctx) => {
-      requireAdmin(ctx);
-      const max = await prisma.education.aggregate({ _max: { order: true } });
+      const session = requireAdmin(ctx);
+      const userId = session.sub;
+      const max = await prisma.education.aggregate({
+        _max: { order: true },
+        where: { userId },
+      });
       const result = await prisma.education.create({
         ...query,
         data: {
+          userId,
           school: input.school,
           degree: input.degree,
           range: input.range,
@@ -35,7 +49,7 @@ builder.mutationField("createEducation", (t) =>
           order: input.order ?? (max._max.order ?? -1) + 1,
         },
       });
-      invalidate();
+      invalidate(session.sub);
       return result;
     },
   })
@@ -49,7 +63,8 @@ builder.mutationField("updateEducation", (t) =>
       input: t.arg({ type: EducationInput, required: true }),
     },
     resolve: async (query, _root, { id, input }, ctx) => {
-      requireAdmin(ctx);
+      const session = requireAdmin(ctx);
+      await assertOwnsEducation(id, session.sub);
       const result = await prisma.education.update({
         ...query,
         where: { id },
@@ -62,7 +77,7 @@ builder.mutationField("updateEducation", (t) =>
           ...(input.order != null ? { order: input.order } : {}),
         },
       });
-      invalidate();
+      invalidate(session.sub);
       return result;
     },
   })
@@ -72,9 +87,10 @@ builder.mutationField("deleteEducation", (t) =>
   t.boolean({
     args: { id: t.arg.string({ required: true }) },
     resolve: async (_root, { id }, ctx) => {
-      requireAdmin(ctx);
+      const session = requireAdmin(ctx);
+      await assertOwnsEducation(id, session.sub);
       await prisma.education.delete({ where: { id } });
-      invalidate();
+      invalidate(session.sub);
       return true;
     },
   })

@@ -1,15 +1,16 @@
 import { builder, requireAdmin } from "../builder";
 import { prisma } from "../../prisma";
 
-// All these list ALL items including unpublished — only the admin should see these.
+// Every admin query is scoped to the calling user's own data via `userId`.
 
 builder.queryField("adminSkills", (t) =>
   t.prismaField({
     type: ["Skill"],
     resolve: (query, _root, _args, ctx) => {
-      requireAdmin(ctx);
+      const { sub: userId } = requireAdmin(ctx);
       return prisma.skill.findMany({
         ...query,
+        where: { userId },
         orderBy: [{ order: "asc" }, { name: "asc" }],
       });
     },
@@ -20,9 +21,10 @@ builder.queryField("adminServices", (t) =>
   t.prismaField({
     type: ["Service"],
     resolve: (query, _root, _args, ctx) => {
-      requireAdmin(ctx);
+      const { sub: userId } = requireAdmin(ctx);
       return prisma.service.findMany({
         ...query,
+        where: { userId },
         orderBy: { order: "asc" },
       });
     },
@@ -35,8 +37,11 @@ builder.queryField("adminService", (t) =>
     nullable: true,
     args: { id: t.arg.string({ required: true }) },
     resolve: (query, _root, { id }, ctx) => {
-      requireAdmin(ctx);
-      return prisma.service.findUnique({ ...query, where: { id } });
+      const { sub: userId } = requireAdmin(ctx);
+      return prisma.service.findFirst({
+        ...query,
+        where: { id, userId },
+      });
     },
   })
 );
@@ -45,9 +50,10 @@ builder.queryField("adminProjects", (t) =>
   t.prismaField({
     type: ["Project"],
     resolve: (query, _root, _args, ctx) => {
-      requireAdmin(ctx);
+      const { sub: userId } = requireAdmin(ctx);
       return prisma.project.findMany({
         ...query,
+        where: { userId },
         orderBy: [{ order: "asc" }, { year: "desc" }],
       });
     },
@@ -60,8 +66,11 @@ builder.queryField("adminProject", (t) =>
     nullable: true,
     args: { id: t.arg.string({ required: true }) },
     resolve: (query, _root, { id }, ctx) => {
-      requireAdmin(ctx);
-      return prisma.project.findUnique({ ...query, where: { id } });
+      const { sub: userId } = requireAdmin(ctx);
+      return prisma.project.findFirst({
+        ...query,
+        where: { id, userId },
+      });
     },
   })
 );
@@ -70,9 +79,10 @@ builder.queryField("adminExperience", (t) =>
   t.prismaField({
     type: ["Experience"],
     resolve: (query, _root, _args, ctx) => {
-      requireAdmin(ctx);
+      const { sub: userId } = requireAdmin(ctx);
       return prisma.experience.findMany({
         ...query,
+        where: { userId },
         orderBy: [{ order: "asc" }, { startDate: "desc" }],
       });
     },
@@ -83,9 +93,10 @@ builder.queryField("adminMessages", (t) =>
   t.prismaField({
     type: ["ContactMessage"],
     resolve: (query, _root, _args, ctx) => {
-      requireAdmin(ctx);
+      const { sub: userId } = requireAdmin(ctx);
       return prisma.contactMessage.findMany({
         ...query,
+        where: { userId },
         orderBy: { createdAt: "desc" },
       });
     },
@@ -95,8 +106,10 @@ builder.queryField("adminMessages", (t) =>
 builder.queryField("adminUnreadMessageCount", (t) =>
   t.int({
     resolve: (_root, _args, ctx) => {
-      requireAdmin(ctx);
-      return prisma.contactMessage.count({ where: { read: false } });
+      const { sub: userId } = requireAdmin(ctx);
+      return prisma.contactMessage.count({
+        where: { userId, read: false },
+      });
     },
   })
 );
@@ -125,15 +138,15 @@ builder.queryField("adminStats", (t) =>
   t.field({
     type: AdminStatsRef,
     resolve: async (_root, _args, ctx): Promise<AdminStats> => {
-      requireAdmin(ctx);
+      const { sub: userId } = requireAdmin(ctx);
       const [projects, services, skills, experience, messages, unreadMessages] =
         await Promise.all([
-          prisma.project.count(),
-          prisma.service.count(),
-          prisma.skill.count(),
-          prisma.experience.count(),
-          prisma.contactMessage.count(),
-          prisma.contactMessage.count({ where: { read: false } }),
+          prisma.project.count({ where: { userId } }),
+          prisma.service.count({ where: { userId } }),
+          prisma.skill.count({ where: { userId } }),
+          prisma.experience.count({ where: { userId } }),
+          prisma.contactMessage.count({ where: { userId } }),
+          prisma.contactMessage.count({ where: { userId, read: false } }),
         ]);
       return { projects, services, skills, experience, messages, unreadMessages };
     },

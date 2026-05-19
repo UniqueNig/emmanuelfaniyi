@@ -2,12 +2,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { Plus, Pencil, ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { verifySession } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/admin/ui/button";
 import { ProjectRowActions } from "./project-row-actions";
 
 export default async function ProjectsAdminPage() {
+  const session = await verifySession();
   const projects = await prisma.project.findMany({
+    where: { userId: session.sub },
     orderBy: [{ order: "asc" }, { year: "desc" }],
   });
 

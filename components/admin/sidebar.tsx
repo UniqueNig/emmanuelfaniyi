@@ -13,16 +13,18 @@ import {
   GraduationCap,
   Award,
   Inbox,
+  Settings,
+  Shield,
   ExternalLink,
   LogOut,
   Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { logoutAction } from "@/app/admin/login/actions";
+import { logoutAction } from "@/lib/actions/auth";
 
-type Link = { href: string; label: string; icon: typeof LayoutDashboard };
+type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
 
-const NAV: Link[] = [
+const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/profile", label: "Profile", icon: UserCircle2 },
   { href: "/admin/skills", label: "Skills", icon: Sparkles },
@@ -32,21 +34,34 @@ const NAV: Link[] = [
   { href: "/admin/education", label: "Education", icon: GraduationCap },
   { href: "/admin/certifications", label: "Certifications", icon: Award },
   { href: "/admin/messages", label: "Messages", icon: Inbox },
+  { href: "/admin/account", label: "Account", icon: Settings },
 ];
 
-export function Sidebar({ email }: { email: string }) {
+type Props = { email: string; username: string; isOwner: boolean };
+
+export function Sidebar({ email, username, isOwner }: Props) {
   const pathname = usePathname();
   const [pending, start] = useTransition();
+  const portfolioUrl = `/u/${username}`;
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col border-r border-[color:var(--border)] bg-[color:var(--surface)] md:flex">
       <div className="border-b border-[color:var(--border)] px-6 py-5">
         <p className="font-mono text-sm font-semibold tracking-tight">
-          emmanuel<span className="text-brand-500">.</span>admin
+          {username}<span className="text-brand-500">.</span>admin
         </p>
         <p className="mt-0.5 truncate text-xs text-[color:var(--muted)]">
           {email}
         </p>
+        <Link
+          href={portfolioUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-brand-500 hover:underline"
+        >
+          View my portfolio
+          <ExternalLink size={10} />
+        </Link>
       </div>
 
       <nav className="flex-1 overflow-y-auto p-3">
@@ -78,14 +93,21 @@ export function Sidebar({ email }: { email: string }) {
       </nav>
 
       <div className="border-t border-[color:var(--border)] p-3">
+        {isOwner && (
+          <Link
+            href="/platform"
+            className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-brand-500 hover:bg-brand-500/10"
+          >
+            <Shield size={16} strokeWidth={1.8} />
+            Platform admin
+          </Link>
+        )}
         <Link
           href="/"
-          target="_blank"
-          rel="noreferrer noopener"
           className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[color:var(--muted)] hover:bg-[color:var(--border)]/40 hover:text-foreground"
         >
           <ExternalLink size={16} strokeWidth={1.8} />
-          View site
+          Marketing home
         </Link>
         <form action={() => start(() => logoutAction())}>
           <button

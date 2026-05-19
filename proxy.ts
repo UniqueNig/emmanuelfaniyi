@@ -3,6 +3,26 @@ import { jwtVerify } from "jose";
 
 const SESSION_COOKIE = "ef_session";
 
+// Reserved path prefixes that NEVER get rewritten to a tenant URL, even when
+// the deployment is in tenant mode. Keep this in sync with anything that lives
+// at the root of the SaaS (auth, API, the tenant routes themselves, internals).
+const NEVER_REWRITE_PREFIXES = [
+  "/u",
+  "/admin",
+  "/api",
+  "/_next",
+  "/signup",
+  "/login",
+  "/dashboard",
+  "/platform",
+  "/welcome",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+];
+
+const STATIC_FILE_RE = /\.(?:ico|png|jpg|jpeg|svg|webp|gif|css|js|map|txt|xml|woff2?|ttf)$/i;
+
 async function isValidSession(token: string | undefined): Promise<boolean> {
   if (!token) return false;
   const secret = process.env.AUTH_SECRET;
@@ -15,32 +35,53 @@ async function isValidSession(token: string | undefined): Promise<boolean> {
   }
 }
 
+function shouldRewriteToTenant(pathname: string): boolean {
+  if (STATIC_FILE_RE.test(pathname)) return false;
+  for (const prefix of NEVER_REWRITE_PREFIXES) {
+    if (pathname === prefix || pathname.startsWith(`${prefix}/`)) return false;
+  }
+  return true;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const valid = await isValidSession(token);
 
-  if (pathname === "/admin/login") {
-    if (valid) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/admin";
-      return NextResponse.redirect(url);
-    }
-    return NextResponse.next();
-  }
-
-  if (pathname.startsWith("/admin")) {
+  // ─── Admin + platform auth gating ─────────────────────────────────────
+  // Login/signup live at /login and /signup (root, not under /admin).
+  // /admin = per-user dashboard. /platform = OWNER-only super-admin (the
+  // page itself does the role check; proxy only verifies the session exists).
+  if (
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/platform") ||
+    pathname.startsWith("/welcome")
+  ) {
     if (!valid) {
       const url = request.nextUrl.clone();
-      url.pathname = "/admin/login";
+      url.pathname = "/login";
       url.searchParams.set("from", pathname);
       return NextResponse.redirect(url);
     }
+  }
+
+  // ─── Tenant mode: rewrite root paths to /u/<tenant>/... ───────────────
+  // When NEXT_PUBLIC_TENANT_USERNAME is set, this deployment is a single-user
+  // portfolio. URLs stay root-relative for the visitor, but the actual page
+  // rendered is the tenant's. emmanuelfaniyi.vercel.app/about renders the
+  // /u/emmanuel/about page while the URL bar shows /about.
+  const tenant = process.env.NEXT_PUBLIC_TENANT_USERNAME?.trim();
+  if (tenant && shouldRewriteToTenant(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === "/" ? `/u/${tenant}` : `/u/${tenant}${pathname}`;
+    return NextResponse.rewrite(url);
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // Match everything except Next's own assets so the tenant rewrite can fire
+  // on any public path. We still gate admin via the logic above.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

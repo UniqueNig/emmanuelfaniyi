@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
+import { tenantHref } from "@/lib/tenants";
 
-export function CtaSection() {
+export function CtaSection({ username }: { username: string }) {
   return (
     <section className="mx-auto max-w-6xl px-6 py-24 md:py-32">
       <Reveal>
@@ -26,7 +27,7 @@ export function CtaSection() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              href="/contact"
+              href={tenantHref(username, "/contact")}
               className="group inline-flex items-center gap-2 rounded-full bg-brand-500 px-6 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5"
             >
               Start a project

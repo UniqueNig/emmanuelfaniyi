@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/prisma";
+import { verifySession } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/page-header";
 import { MessagesList } from "./messages-list";
 
 export default async function MessagesAdminPage() {
+  const session = await verifySession();
   const messages = await prisma.contactMessage.findMany({
+    where: { userId: session.sub },
     orderBy: { createdAt: "desc" },
   });
 

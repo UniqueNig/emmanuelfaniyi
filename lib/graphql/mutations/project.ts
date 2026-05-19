@@ -15,6 +15,7 @@ const ProjectInput = builder.inputType("ProjectInput", {
     coverImage: t.string({ required: true }),
     gallery: t.stringList({ required: true }),
     techStack: t.stringList({ required: true }),
+    tags: t.stringList({ required: false }),
     order: t.int({ required: false }),
     featured: t.boolean({ required: false }),
     published: t.boolean({ required: false }),
@@ -23,9 +24,19 @@ const ProjectInput = builder.inputType("ProjectInput", {
   }),
 });
 
-function invalidate(slug?: string) {
+function invalidate(userId: string, slug?: string) {
   revalidateTag("projects", { expire: 0 });
-  if (slug) revalidateTag(`project-${slug}`, { expire: 0 });
+  revalidateTag(`projects:user:${userId}`, { expire: 0 });
+  if (slug) revalidateTag(`project:${userId}:${slug}`, { expire: 0 });
+}
+
+async function assertOwnsProject(id: string, userId: string) {
+  const exists = await prisma.project.findFirst({
+    where: { id, userId },
+    select: { id: true, slug: true },
+  });
+  if (!exists) throw new Error("NOT_FOUND_OR_FORBIDDEN");
+  return exists;
 }
 
 builder.mutationField("createProject", (t) =>
@@ -33,11 +44,16 @@ builder.mutationField("createProject", (t) =>
     type: "Project",
     args: { input: t.arg({ type: ProjectInput, required: true }) },
     resolve: async (query, _root, { input }, ctx) => {
-      requireAdmin(ctx);
-      const max = await prisma.project.aggregate({ _max: { order: true } });
+      const session = requireAdmin(ctx);
+      const userId = session.sub;
+      const max = await prisma.project.aggregate({
+        _max: { order: true },
+        where: { userId },
+      });
       const result = await prisma.project.create({
         ...query,
         data: {
+          userId,
           slug: input.slug,
           title: input.title,
           summary: input.summary,
@@ -49,6 +65,7 @@ builder.mutationField("createProject", (t) =>
           coverImage: input.coverImage,
           gallery: input.gallery,
           techStack: input.techStack,
+          tags: input.tags ?? [],
           order: input.order ?? (max._max.order ?? -1) + 1,
           featured: input.featured ?? false,
           published: input.published ?? true,
@@ -56,7 +73,7 @@ builder.mutationField("createProject", (t) =>
           metaDesc: input.metaDesc ?? null,
         },
       });
-      invalidate(result.slug);
+      invalidate(session.sub, result.slug);
       return result;
     },
   })
@@ -70,8 +87,8 @@ builder.mutationField("updateProject", (t) =>
       input: t.arg({ type: ProjectInput, required: true }),
     },
     resolve: async (query, _root, { id, input }, ctx) => {
-      requireAdmin(ctx);
-      const before = await prisma.project.findUnique({ where: { id } });
+      const session = requireAdmin(ctx);
+      const before = await assertOwnsProject(id, session.sub);
       const result = await prisma.project.update({
         ...query,
         where: { id },
@@ -87,6 +104,7 @@ builder.mutationField("updateProject", (t) =>
           coverImage: input.coverImage,
           gallery: input.gallery,
           techStack: input.techStack,
+          tags: input.tags ?? [],
           ...(input.order != null ? { order: input.order } : {}),
           ...(input.featured != null ? { featured: input.featured } : {}),
           ...(input.published != null ? { published: input.published } : {}),
@@ -94,8 +112,8 @@ builder.mutationField("updateProject", (t) =>
           metaDesc: input.metaDesc ?? null,
         },
       });
-      invalidate(result.slug);
-      if (before && before.slug !== result.slug) invalidate(before.slug);
+      invalidate(session.sub, result.slug);
+      if (before.slug !== result.slug) invalidate(session.sub, before.slug);
       return result;
     },
   })
@@ -105,10 +123,10 @@ builder.mutationField("deleteProject", (t) =>
   t.boolean({
     args: { id: t.arg.string({ required: true }) },
     resolve: async (_root, { id }, ctx) => {
-      requireAdmin(ctx);
-      const project = await prisma.project.findUnique({ where: { id } });
+      const session = requireAdmin(ctx);
+      const before = await assertOwnsProject(id, session.sub);
       await prisma.project.delete({ where: { id } });
-      invalidate(project?.slug);
+      invalidate(session.sub, before.slug);
       return true;
     },
   })

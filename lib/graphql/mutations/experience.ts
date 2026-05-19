@@ -16,8 +16,17 @@ const ExperienceInput = builder.inputType("ExperienceInput", {
   }),
 });
 
-function invalidate() {
+function invalidate(userId: string) {
   revalidateTag("experience", { expire: 0 });
+  revalidateTag(`experience:user:${userId}`, { expire: 0 });
+}
+
+async function assertOwnsExperience(id: string, userId: string) {
+  const exists = await prisma.experience.findFirst({
+    where: { id, userId },
+    select: { id: true },
+  });
+  if (!exists) throw new Error("NOT_FOUND_OR_FORBIDDEN");
 }
 
 builder.mutationField("createExperience", (t) =>
@@ -25,11 +34,16 @@ builder.mutationField("createExperience", (t) =>
     type: "Experience",
     args: { input: t.arg({ type: ExperienceInput, required: true }) },
     resolve: async (query, _root, { input }, ctx) => {
-      requireAdmin(ctx);
-      const max = await prisma.experience.aggregate({ _max: { order: true } });
+      const session = requireAdmin(ctx);
+      const userId = session.sub;
+      const max = await prisma.experience.aggregate({
+        _max: { order: true },
+        where: { userId },
+      });
       const result = await prisma.experience.create({
         ...query,
         data: {
+          userId,
           company: input.company,
           role: input.role,
           location: input.location ?? null,
@@ -41,7 +55,7 @@ builder.mutationField("createExperience", (t) =>
           order: input.order ?? (max._max.order ?? -1) + 1,
         },
       });
-      invalidate();
+      invalidate(session.sub);
       return result;
     },
   })
@@ -55,7 +69,8 @@ builder.mutationField("updateExperience", (t) =>
       input: t.arg({ type: ExperienceInput, required: true }),
     },
     resolve: async (query, _root, { id, input }, ctx) => {
-      requireAdmin(ctx);
+      const session = requireAdmin(ctx);
+      await assertOwnsExperience(id, session.sub);
       const result = await prisma.experience.update({
         ...query,
         where: { id },
@@ -71,7 +86,7 @@ builder.mutationField("updateExperience", (t) =>
           ...(input.order != null ? { order: input.order } : {}),
         },
       });
-      invalidate();
+      invalidate(session.sub);
       return result;
     },
   })
@@ -81,9 +96,10 @@ builder.mutationField("deleteExperience", (t) =>
   t.boolean({
     args: { id: t.arg.string({ required: true }) },
     resolve: async (_root, { id }, ctx) => {
-      requireAdmin(ctx);
+      const session = requireAdmin(ctx);
+      await assertOwnsExperience(id, session.sub);
       await prisma.experience.delete({ where: { id } });
-      invalidate();
+      invalidate(session.sub);
       return true;
     },
   })

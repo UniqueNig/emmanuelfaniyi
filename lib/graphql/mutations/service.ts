@@ -15,8 +15,17 @@ const ServiceInput = builder.inputType("ServiceInput", {
   }),
 });
 
-function invalidate() {
+function invalidate(userId: string) {
   revalidateTag("services", { expire: 0 });
+  revalidateTag(`services:user:${userId}`, { expire: 0 });
+}
+
+async function assertOwnsService(id: string, userId: string) {
+  const exists = await prisma.service.findFirst({
+    where: { id, userId },
+    select: { id: true },
+  });
+  if (!exists) throw new Error("NOT_FOUND_OR_FORBIDDEN");
 }
 
 builder.mutationField("createService", (t) =>
@@ -24,11 +33,16 @@ builder.mutationField("createService", (t) =>
     type: "Service",
     args: { input: t.arg({ type: ServiceInput, required: true }) },
     resolve: async (query, _root, { input }, ctx) => {
-      requireAdmin(ctx);
-      const max = await prisma.service.aggregate({ _max: { order: true } });
+      const session = requireAdmin(ctx);
+      const userId = session.sub;
+      const max = await prisma.service.aggregate({
+        _max: { order: true },
+        where: { userId },
+      });
       const result = await prisma.service.create({
         ...query,
         data: {
+          userId,
           slug: input.slug,
           title: input.title,
           description: input.description,
@@ -39,7 +53,7 @@ builder.mutationField("createService", (t) =>
           published: input.published ?? true,
         },
       });
-      invalidate();
+      invalidate(session.sub);
       return result;
     },
   })
@@ -53,7 +67,8 @@ builder.mutationField("updateService", (t) =>
       input: t.arg({ type: ServiceInput, required: true }),
     },
     resolve: async (query, _root, { id, input }, ctx) => {
-      requireAdmin(ctx);
+      const session = requireAdmin(ctx);
+      await assertOwnsService(id, session.sub);
       const result = await prisma.service.update({
         ...query,
         where: { id },
@@ -68,7 +83,7 @@ builder.mutationField("updateService", (t) =>
           ...(input.published != null ? { published: input.published } : {}),
         },
       });
-      invalidate();
+      invalidate(session.sub);
       return result;
     },
   })
@@ -78,9 +93,10 @@ builder.mutationField("deleteService", (t) =>
   t.boolean({
     args: { id: t.arg.string({ required: true }) },
     resolve: async (_root, { id }, ctx) => {
-      requireAdmin(ctx);
+      const session = requireAdmin(ctx);
+      await assertOwnsService(id, session.sub);
       await prisma.service.delete({ where: { id } });
-      invalidate();
+      invalidate(session.sub);
       return true;
     },
   })

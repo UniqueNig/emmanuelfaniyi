@@ -4,8 +4,16 @@ import type { Profile } from "@prisma/client";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ContactForm } from "@/components/contact/contact-form";
+import { UnverifiedOwnerNotice } from "@/components/contact/unverified-notice";
+import { tenantHref } from "@/lib/tenants";
 
-export function ContactSection({ profile }: { profile: Profile | null }) {
+type Props = {
+  profile: Profile | null;
+  username: string;
+  isVerified: boolean;
+};
+
+export function ContactSection({ profile, username, isVerified }: Props) {
   return (
     <section
       id="contact"
@@ -42,7 +50,7 @@ export function ContactSection({ profile }: { profile: Profile | null }) {
           </div>
 
           <Link
-            href="/contact"
+            href={tenantHref(username, "/contact")}
             className="mt-8 inline-flex text-sm font-medium text-brand-500 hover:underline"
           >
             Go to full contact page →
@@ -50,9 +58,13 @@ export function ContactSection({ profile }: { profile: Profile | null }) {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-6 md:p-8">
-            <ContactForm compact />
-          </div>
+          {isVerified ? (
+            <div className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-6 md:p-8">
+              <ContactForm compact targetUsername={username} />
+            </div>
+          ) : (
+            <UnverifiedOwnerNotice />
+          )}
         </Reveal>
       </div>
     </section>

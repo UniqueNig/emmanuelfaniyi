@@ -1,8 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, Home, FolderKanban, Mail } from "lucide-react";
-import { Navbar } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "404 — Page not found",
@@ -10,31 +8,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-const QUICK_LINKS = [
-  {
-    href: "/",
-    label: "Home",
-    description: "Hero, services, featured projects",
-    icon: Home,
-  },
-  {
-    href: "/projects",
-    label: "Projects",
-    description: "Selected case studies",
-    icon: FolderKanban,
-  },
-  {
-    href: "/contact",
-    label: "Contact",
-    description: "Send me a message",
-    icon: Mail,
-  },
-];
-
 export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar />
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+          <Link
+            href="/"
+            className="font-mono text-base font-semibold tracking-tight"
+          >
+            portfolio<span className="text-brand-500">.</span>builder
+          </Link>
+        </div>
+      </header>
+
       <main className="relative flex-1 pt-16">
         <div
           aria-hidden
@@ -64,8 +51,8 @@ export default function NotFound() {
             This page took a wrong turn.
           </h2>
           <p className="mt-3 max-w-md text-[color:var(--muted)]">
-            The URL you tried doesn&apos;t match anything I&apos;ve built — yet.
-            It might have moved, or maybe it never existed. Let&apos;s get you
+            The URL you tried doesn&apos;t match anything that exists — yet. It
+            might have moved, or maybe it never existed. Let&apos;s get you
             back on track.
           </p>
 
@@ -81,40 +68,18 @@ export default function NotFound() {
               Take me home
             </Link>
             <Link
-              href="/projects"
+              href="/signup"
               className="group inline-flex items-center gap-2 rounded-full border border-[color:var(--border)] px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-[color:var(--surface)]"
             >
-              Browse projects
+              Build a portfolio
               <ArrowRight
                 size={14}
                 className="transition-transform group-hover:translate-x-0.5"
               />
             </Link>
           </div>
-
-          <div className="mt-16 grid w-full gap-3 sm:grid-cols-3">
-            {QUICK_LINKS.map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="group flex flex-col items-start gap-2 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-5 text-left transition-all hover:-translate-y-0.5 hover:border-brand-500/40"
-                >
-                  <span className="inline-flex size-9 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500">
-                    <Icon size={16} />
-                  </span>
-                  <span className="text-sm font-semibold">{link.label}</span>
-                  <span className="text-xs text-[color:var(--muted)]">
-                    {link.description}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

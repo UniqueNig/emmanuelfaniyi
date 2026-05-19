@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { cn } from "@/lib/cn";
+import { isMonochromeIcon } from "@/lib/skills-catalog";
 
 type Props = {
   name: string;
@@ -8,6 +9,7 @@ type Props = {
 };
 
 export function SkillBadge({ name, iconUrl, className }: Props) {
+  const mono = isMonochromeIcon(iconUrl);
   return (
     <div
       className={cn(
@@ -21,7 +23,12 @@ export function SkillBadge({ name, iconUrl, className }: Props) {
           alt=""
           width={16}
           height={16}
-          className="size-4 transition-transform group-hover:scale-110"
+          className={cn(
+            "size-4 transition-transform group-hover:scale-110",
+            // Brands that opted out of cdn.simpleicons.org render monochrome
+            // from jsdelivr. Invert on dark mode so the silhouette stays visible.
+            mono && "dark:invert"
+          )}
           unoptimized
         />
       ) : (
@@ -33,6 +40,7 @@ export function SkillBadge({ name, iconUrl, className }: Props) {
 }
 
 export function SkillTile({ name, iconUrl }: Props) {
+  const mono = isMonochromeIcon(iconUrl);
   return (
     <div className="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-6 transition-all hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-glow">
       <div className="flex size-12 items-center justify-center">
@@ -42,7 +50,10 @@ export function SkillTile({ name, iconUrl }: Props) {
             alt={name}
             width={48}
             height={48}
-            className="size-10 transition-transform group-hover:scale-110"
+            className={cn(
+              "size-10 transition-transform group-hover:scale-110",
+              mono && "dark:invert"
+            )}
             unoptimized
           />
         ) : (

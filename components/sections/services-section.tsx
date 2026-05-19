@@ -4,9 +4,13 @@ import type { Service } from "@prisma/client";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ServiceCard } from "@/components/cards/service-card";
+import { tenantHref } from "@/lib/tenants";
 
-export function ServicesSection({ services }: { services: Service[] }) {
+type Props = { services: Service[]; username: string };
+
+export function ServicesSection({ services, username }: Props) {
   if (services.length === 0) return null;
+  const allHref = tenantHref(username, "/services");
 
   return (
     <section className="border-t border-[color:var(--border)] bg-[color:var(--surface)]/40">
@@ -25,7 +29,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
                 description="From scoping to shipping — I take ownership of the parts of a project that benefit most from a senior pair of hands."
               />
               <Link
-                href="/services"
+                href={allHref}
                 className="group hidden items-center gap-2 text-sm font-medium text-brand-500 hover:underline md:inline-flex"
               >
                 See all services
@@ -46,7 +50,7 @@ export function ServicesSection({ services }: { services: Service[] }) {
           </Stagger>
 
           <Link
-            href="/services"
+            href={allHref}
             className="group inline-flex items-center gap-2 self-start text-sm font-medium text-brand-500 hover:underline md:hidden"
           >
             See all services

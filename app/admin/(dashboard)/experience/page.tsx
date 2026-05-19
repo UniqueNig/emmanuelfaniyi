@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/prisma";
+import { verifySession } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/page-header";
 import { ExperienceManager } from "./experience-manager";
 
 export default async function ExperienceAdminPage() {
+  const session = await verifySession();
   const items = await prisma.experience.findMany({
+    where: { userId: session.sub },
     orderBy: [{ order: "asc" }, { startDate: "desc" }],
   });
 

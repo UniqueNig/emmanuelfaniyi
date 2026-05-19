@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { verifySession } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/page-header";
 import { ProjectForm } from "../../project-form";
 
@@ -9,7 +10,10 @@ export default async function EditProjectPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const project = await prisma.project.findUnique({ where: { id } });
+  const session = await verifySession();
+  const project = await prisma.project.findFirst({
+    where: { id, userId: session.sub },
+  });
   if (!project) notFound();
 
   return (

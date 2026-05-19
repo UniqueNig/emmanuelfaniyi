@@ -6,7 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ExternalLink, LogOut, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { logoutAction } from "@/app/admin/login/actions";
+import { logoutAction } from "@/lib/actions/auth";
 
 const NAV = [
   { href: "/admin", label: "Dashboard" },
@@ -18,17 +18,19 @@ const NAV = [
   { href: "/admin/education", label: "Education" },
   { href: "/admin/certifications", label: "Certifications" },
   { href: "/admin/messages", label: "Messages" },
+  { href: "/admin/account", label: "Account" },
 ];
 
-export function MobileNav({ email }: { email: string }) {
+type Props = { email: string; username: string; isOwner: boolean };
+
+export function MobileNav({ email, username, isOwner }: Props) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const pathname = usePathname();
+  const portfolioUrl = `/u/${username}`;
 
-  // Close the menu when the route changes
   useEffect(() => setOpen(false), [pathname]);
 
-  // Lock body scroll while open so background doesn't move
   useEffect(() => {
     if (!open) return;
     const original = document.body.style.overflow;
@@ -45,7 +47,7 @@ export function MobileNav({ email }: { email: string }) {
           href="/admin"
           className="font-mono text-sm font-semibold tracking-tight"
         >
-          emmanuel<span className="text-brand-500">.</span>admin
+          {username}<span className="text-brand-500">.</span>admin
         </Link>
         <button
           type="button"
@@ -85,6 +87,15 @@ export function MobileNav({ email }: { email: string }) {
                   Signed in as
                 </p>
                 <p className="mt-0.5 truncate text-sm">{email}</p>
+                <Link
+                  href={portfolioUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-brand-500 hover:underline"
+                >
+                  View my portfolio
+                  <ExternalLink size={10} />
+                </Link>
               </div>
 
               <ul className="flex flex-col gap-0.5 p-3">
@@ -112,14 +123,21 @@ export function MobileNav({ email }: { email: string }) {
               </ul>
 
               <div className="border-t border-[color:var(--border)] p-3">
+                {isOwner && (
+                  <Link
+                    href="/platform"
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-brand-500 hover:bg-brand-500/10"
+                  >
+                    <ExternalLink size={16} strokeWidth={1.8} />
+                    Platform admin
+                  </Link>
+                )}
                 <Link
                   href="/"
-                  target="_blank"
-                  rel="noreferrer noopener"
                   className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[color:var(--muted)] hover:bg-[color:var(--surface)] hover:text-foreground"
                 >
                   <ExternalLink size={16} strokeWidth={1.8} />
-                  View site
+                  Marketing home
                 </Link>
                 <form action={() => start(() => logoutAction())}>
                   <button

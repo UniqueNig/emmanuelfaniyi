@@ -12,8 +12,17 @@ const CertificationInput = builder.inputType("CertificationInput", {
   }),
 });
 
-function invalidate() {
+function invalidate(userId: string) {
   revalidateTag("certifications", { expire: 0 });
+  revalidateTag(`certifications:user:${userId}`, { expire: 0 });
+}
+
+async function assertOwnsCertification(id: string, userId: string) {
+  const exists = await prisma.certification.findFirst({
+    where: { id, userId },
+    select: { id: true },
+  });
+  if (!exists) throw new Error("NOT_FOUND_OR_FORBIDDEN");
 }
 
 builder.mutationField("createCertification", (t) =>
@@ -21,11 +30,16 @@ builder.mutationField("createCertification", (t) =>
     type: "Certification",
     args: { input: t.arg({ type: CertificationInput, required: true }) },
     resolve: async (query, _root, { input }, ctx) => {
-      requireAdmin(ctx);
-      const max = await prisma.certification.aggregate({ _max: { order: true } });
+      const session = requireAdmin(ctx);
+      const userId = session.sub;
+      const max = await prisma.certification.aggregate({
+        _max: { order: true },
+        where: { userId },
+      });
       const result = await prisma.certification.create({
         ...query,
         data: {
+          userId,
           name: input.name,
           issuer: input.issuer,
           year: input.year,
@@ -33,7 +47,7 @@ builder.mutationField("createCertification", (t) =>
           order: input.order ?? (max._max.order ?? -1) + 1,
         },
       });
-      invalidate();
+      invalidate(session.sub);
       return result;
     },
   })
@@ -47,7 +61,8 @@ builder.mutationField("updateCertification", (t) =>
       input: t.arg({ type: CertificationInput, required: true }),
     },
     resolve: async (query, _root, { id, input }, ctx) => {
-      requireAdmin(ctx);
+      const session = requireAdmin(ctx);
+      await assertOwnsCertification(id, session.sub);
       const result = await prisma.certification.update({
         ...query,
         where: { id },
@@ -59,7 +74,7 @@ builder.mutationField("updateCertification", (t) =>
           ...(input.order != null ? { order: input.order } : {}),
         },
       });
-      invalidate();
+      invalidate(session.sub);
       return result;
     },
   })
@@ -69,9 +84,10 @@ builder.mutationField("deleteCertification", (t) =>
   t.boolean({
     args: { id: t.arg.string({ required: true }) },
     resolve: async (_root, { id }, ctx) => {
-      requireAdmin(ctx);
+      const session = requireAdmin(ctx);
+      await assertOwnsCertification(id, session.sub);
       await prisma.certification.delete({ where: { id } });
-      invalidate();
+      invalidate(session.sub);
       return true;
     },
   })

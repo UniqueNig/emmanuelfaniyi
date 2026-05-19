@@ -4,12 +4,12 @@ import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@prisma/client";
 import { cn } from "@/lib/cn";
 
-type Props = { project: Project; className?: string };
+type Props = { project: Project; href: string; className?: string };
 
-export function ProjectCard({ project, className }: Props) {
+export function ProjectCard({ project, href, className }: Props) {
   return (
     <Link
-      href={`/projects/${project.slug}`}
+      href={href}
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] transition-all hover:-translate-y-1 hover:border-brand-500/40 hover:shadow-glow",
         className

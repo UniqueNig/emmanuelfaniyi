@@ -1,8 +1,20 @@
 /**
- * Catalog of well-known tech skills the admin can pick from instead of uploading
- * a logo for each one. Each entry maps to a stable CDN-hosted SVG.
- * The admin UI will show this list as a checkbox grid; selected items get inserted
- * into the Skill table on save.
+ * Catalog of well-known tools, platforms, and skills that users can pick from
+ * in the admin instead of typing a name + uploading a logo for each one.
+ * Covers many disciplines — developers, designers, marketers, data analysts,
+ * researchers, product folks, etc.
+ *
+ * Icons come from Simple Icons CDN — `https://cdn.simpleicons.org/<slug>` —
+ * which serves the SVG in the brand's color by default. No bundling required.
+ *
+ * To add a new entry:
+ *  - `key`: stable id used as a catalog lookup key (kebab-case, never changes)
+ *  - `name`: human-readable display name (this is what gets stored on Skill.name)
+ *  - `category`: bucket the public site groups the skill under
+ *  - `slug`: the simple-icons slug. Find it at https://simpleicons.org/
+ *
+ * If simple-icons doesn't have the brand, fall back to letting the user add
+ * it as a custom skill (the "Add custom" section of the picker still works).
  */
 
 import type { SkillCategory } from "@prisma/client";
@@ -14,47 +26,232 @@ export type CatalogSkill = {
   iconUrl: string;
 };
 
-const DEVICON = (path: string) =>
-  `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${path}`;
-const SIMPLE = (slug: string) =>
+/**
+ * Brand-colored SVG endpoint. Works for brands that opted in to Simple Icons'
+ * branded CDN. Many big brands (Microsoft, Adobe, LinkedIn, Slack, AWS, etc.)
+ * have opted out, so we fall back to MONO_ICON for those — their SVGs still
+ * live on the jsdelivr npm mirror but render monochrome.
+ */
+const COLOR_ICON = (slug: string) => `https://cdn.simpleicons.org/${slug}`;
+const MONO_ICON = (slug: string) =>
   `https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/${slug}.svg`;
 
+// Helper for known-colored brands (slug exists at cdn.simpleicons.org).
+const make = (
+  key: string,
+  name: string,
+  category: SkillCategory,
+  slug: string
+): CatalogSkill => ({ key, name, category, iconUrl: COLOR_ICON(slug) });
+
+// Helper for brands that exist in simple-icons npm package but are NOT served
+// by cdn.simpleicons.org (opt-out / trademark restrictions). Renders the SVG
+// from jsdelivr — it's monochrome, so the public renderer applies
+// `dark:invert` so the logo is visible on dark backgrounds.
+const mono = (
+  key: string,
+  name: string,
+  category: SkillCategory,
+  slug: string
+): CatalogSkill => ({ key, name, category, iconUrl: MONO_ICON(slug) });
+
+/**
+ * Returns true if an icon URL is the monochrome jsdelivr variant — the
+ * renderer uses this to apply `dark:invert` so the SVG stays visible.
+ */
+export function isMonochromeIcon(iconUrl: string | null | undefined): boolean {
+  return !!iconUrl && iconUrl.startsWith("https://cdn.jsdelivr.net/npm/simple-icons");
+}
+
 export const SKILLS_CATALOG: CatalogSkill[] = [
-  // Languages
-  { key: "html", name: "HTML5", category: "LANGUAGE", iconUrl: DEVICON("html5/html5-original.svg") },
-  { key: "css", name: "CSS3", category: "LANGUAGE", iconUrl: DEVICON("css3/css3-original.svg") },
-  { key: "javascript", name: "JavaScript", category: "LANGUAGE", iconUrl: DEVICON("javascript/javascript-original.svg") },
-  { key: "typescript", name: "TypeScript", category: "LANGUAGE", iconUrl: DEVICON("typescript/typescript-original.svg") },
+  // ─── Languages ────────────────────────────────────────────────────────
+  make("html5", "HTML5", "LANGUAGE", "html5"),
+  make("css3", "CSS3", "LANGUAGE", "css"),
+  make("javascript", "JavaScript", "LANGUAGE", "javascript"),
+  make("typescript", "TypeScript", "LANGUAGE", "typescript"),
+  make("python", "Python", "LANGUAGE", "python"),
+  make("java", "Java", "LANGUAGE", "openjdk"),
+  make("go", "Go", "LANGUAGE", "go"),
+  make("rust", "Rust", "LANGUAGE", "rust"),
+  make("ruby", "Ruby", "LANGUAGE", "ruby"),
+  make("php", "PHP", "LANGUAGE", "php"),
+  make("swift", "Swift", "LANGUAGE", "swift"),
+  make("kotlin", "Kotlin", "LANGUAGE", "kotlin"),
+  make("dart", "Dart", "LANGUAGE", "dart"),
+  make("c", "C", "LANGUAGE", "c"),
+  make("cpp", "C++", "LANGUAGE", "cplusplus"),
+  mono("csharp", "C#", "LANGUAGE", "csharp"),
+  make("scala", "Scala", "LANGUAGE", "scala"),
+  make("r", "R", "LANGUAGE", "r"),
+  make("solidity", "Solidity", "LANGUAGE", "solidity"),
+  make("bash", "Bash", "LANGUAGE", "gnubash"),
 
-  // Frameworks / Libraries
-  { key: "react", name: "React", category: "FRAMEWORK", iconUrl: DEVICON("react/react-original.svg") },
-  { key: "nextjs", name: "Next.js", category: "FRAMEWORK", iconUrl: DEVICON("nextjs/nextjs-original.svg") },
-  { key: "express", name: "Express.js", category: "FRAMEWORK", iconUrl: DEVICON("express/express-original.svg") },
-  { key: "nodejs", name: "Node.js", category: "FRAMEWORK", iconUrl: DEVICON("nodejs/nodejs-original.svg") },
-  { key: "tailwind", name: "Tailwind CSS", category: "FRAMEWORK", iconUrl: DEVICON("tailwindcss/tailwindcss-original.svg") },
-  { key: "bootstrap", name: "Bootstrap", category: "FRAMEWORK", iconUrl: DEVICON("bootstrap/bootstrap-original.svg") },
-  { key: "graphql", name: "GraphQL", category: "FRAMEWORK", iconUrl: DEVICON("graphql/graphql-plain.svg") },
-  { key: "rest", name: "REST APIs", category: "FRAMEWORK", iconUrl: SIMPLE("openapiinitiative") },
+  // ─── Frameworks & Libraries ───────────────────────────────────────────
+  make("react", "React", "FRAMEWORK", "react"),
+  make("nextjs", "Next.js", "FRAMEWORK", "nextdotjs"),
+  make("vue", "Vue", "FRAMEWORK", "vuedotjs"),
+  make("nuxt", "Nuxt", "FRAMEWORK", "nuxt"),
+  make("angular", "Angular", "FRAMEWORK", "angular"),
+  make("svelte", "Svelte", "FRAMEWORK", "svelte"),
+  make("astro", "Astro", "FRAMEWORK", "astro"),
+  make("remix", "Remix", "FRAMEWORK", "remix"),
+  make("gatsby", "Gatsby", "FRAMEWORK", "gatsby"),
+  make("nodejs", "Node.js", "FRAMEWORK", "nodedotjs"),
+  make("express", "Express", "FRAMEWORK", "express"),
+  make("nestjs", "NestJS", "FRAMEWORK", "nestjs"),
+  make("django", "Django", "FRAMEWORK", "django"),
+  make("flask", "Flask", "FRAMEWORK", "flask"),
+  make("fastapi", "FastAPI", "FRAMEWORK", "fastapi"),
+  make("spring", "Spring", "FRAMEWORK", "spring"),
+  make("laravel", "Laravel", "FRAMEWORK", "laravel"),
+  make("rails", "Ruby on Rails", "FRAMEWORK", "rubyonrails"),
+  make("dotnet", ".NET", "FRAMEWORK", "dotnet"),
+  make("flutter", "Flutter", "FRAMEWORK", "flutter"),
+  make("reactnative", "React Native", "FRAMEWORK", "react"),
+  make("tailwind", "Tailwind CSS", "FRAMEWORK", "tailwindcss"),
+  make("bootstrap", "Bootstrap", "FRAMEWORK", "bootstrap"),
+  make("graphql", "GraphQL", "FRAMEWORK", "graphql"),
+  make("jest", "Jest", "FRAMEWORK", "jest"),
+  mono("playwright", "Playwright", "FRAMEWORK", "playwright"),
+  make("cypress", "Cypress", "FRAMEWORK", "cypress"),
 
-  // Databases
-  { key: "mongodb", name: "MongoDB", category: "DATABASE", iconUrl: DEVICON("mongodb/mongodb-original.svg") },
-  { key: "postgresql", name: "PostgreSQL", category: "DATABASE", iconUrl: DEVICON("postgresql/postgresql-original.svg") },
-  { key: "mysql", name: "MySQL", category: "DATABASE", iconUrl: DEVICON("mysql/mysql-original.svg") },
-  { key: "redis", name: "Redis", category: "DATABASE", iconUrl: DEVICON("redis/redis-original.svg") },
-  { key: "prisma", name: "Prisma", category: "DATABASE", iconUrl: SIMPLE("prisma") },
+  // ─── Databases ────────────────────────────────────────────────────────
+  make("postgresql", "PostgreSQL", "DATABASE", "postgresql"),
+  make("mysql", "MySQL", "DATABASE", "mysql"),
+  make("mongodb", "MongoDB", "DATABASE", "mongodb"),
+  make("sqlite", "SQLite", "DATABASE", "sqlite"),
+  make("redis", "Redis", "DATABASE", "redis"),
+  make("firebase", "Firebase", "DATABASE", "firebase"),
+  make("supabase", "Supabase", "DATABASE", "supabase"),
+  make("prisma", "Prisma", "DATABASE", "prisma"),
+  mono("dynamodb", "DynamoDB", "DATABASE", "amazondynamodb"),
+  make("elasticsearch", "Elasticsearch", "DATABASE", "elasticsearch"),
 
-  // Tools
-  { key: "git", name: "Git", category: "TOOL", iconUrl: DEVICON("git/git-original.svg") },
-  { key: "github", name: "GitHub", category: "TOOL", iconUrl: DEVICON("github/github-original.svg") },
-  { key: "vscode", name: "VS Code", category: "TOOL", iconUrl: DEVICON("vscode/vscode-original.svg") },
-  { key: "docker", name: "Docker", category: "TOOL", iconUrl: DEVICON("docker/docker-original.svg") },
-  { key: "vercel", name: "Vercel", category: "TOOL", iconUrl: SIMPLE("vercel") },
-  { key: "figma", name: "Figma", category: "DESIGN", iconUrl: DEVICON("figma/figma-original.svg") },
+  // ─── Developer tools / infra ──────────────────────────────────────────
+  make("git", "Git", "TOOL", "git"),
+  make("github", "GitHub", "TOOL", "github"),
+  make("gitlab", "GitLab", "TOOL", "gitlab"),
+  make("bitbucket", "Bitbucket", "TOOL", "bitbucket"),
+  mono("vscode", "VS Code", "TOOL", "visualstudiocode"),
+  make("vim", "Vim", "TOOL", "vim"),
+  make("docker", "Docker", "TOOL", "docker"),
+  make("kubernetes", "Kubernetes", "TOOL", "kubernetes"),
+  mono("aws", "AWS", "TOOL", "amazonwebservices"),
+  make("gcp", "Google Cloud", "TOOL", "googlecloud"),
+  mono("azure", "Microsoft Azure", "TOOL", "microsoftazure"),
+  make("vercel", "Vercel", "TOOL", "vercel"),
+  make("netlify", "Netlify", "TOOL", "netlify"),
+  make("cloudflare", "Cloudflare", "TOOL", "cloudflare"),
+  make("linux", "Linux", "TOOL", "linux"),
+  make("ubuntu", "Ubuntu", "TOOL", "ubuntu"),
+  make("npm", "npm", "TOOL", "npm"),
+  make("pnpm", "pnpm", "TOOL", "pnpm"),
+  make("yarn", "Yarn", "TOOL", "yarn"),
+  make("vite", "Vite", "TOOL", "vite"),
+  make("webpack", "Webpack", "TOOL", "webpack"),
+  make("postman", "Postman", "TOOL", "postman"),
+  make("insomnia", "Insomnia", "TOOL", "insomnia"),
+  make("wordpress", "WordPress", "TOOL", "wordpress"),
+  make("shopify", "Shopify", "TOOL", "shopify"),
+  make("woocommerce", "WooCommerce", "TOOL", "woocommerce"),
+  make("stripe", "Stripe", "TOOL", "stripe"),
+  make("paypal", "PayPal", "TOOL", "paypal"),
 
-  // CMS / Platforms
-  { key: "wordpress", name: "WordPress", category: "TOOL", iconUrl: DEVICON("wordpress/wordpress-original.svg") },
-  { key: "woocommerce", name: "WooCommerce", category: "TOOL", iconUrl: SIMPLE("woocommerce") },
-  { key: "firebase", name: "Firebase", category: "DATABASE", iconUrl: DEVICON("firebase/firebase-original.svg") },
+  // ─── Design ───────────────────────────────────────────────────────────
+  make("figma", "Figma", "DESIGN", "figma"),
+  make("sketch", "Sketch", "DESIGN", "sketch"),
+  mono("adobexd", "Adobe XD", "DESIGN", "adobexd"),
+  mono("photoshop", "Adobe Photoshop", "DESIGN", "adobephotoshop"),
+  mono("illustrator", "Adobe Illustrator", "DESIGN", "adobeillustrator"),
+  mono("indesign", "Adobe InDesign", "DESIGN", "adobeindesign"),
+  mono("premiere", "Adobe Premiere Pro", "DESIGN", "adobepremierepro"),
+  mono("aftereffects", "Adobe After Effects", "DESIGN", "adobeaftereffects"),
+  mono("lightroom", "Adobe Lightroom", "DESIGN", "adobelightroom"),
+  mono("canva", "Canva", "DESIGN", "canva"),
+  make("framer", "Framer", "DESIGN", "framer"),
+  mono("invision", "InVision", "DESIGN", "invision"),
+  make("webflow", "Webflow", "DESIGN", "webflow"),
+  make("blender", "Blender", "DESIGN", "blender"),
+  mono("affinity", "Affinity Designer", "DESIGN", "affinitydesigner"),
+
+  // ─── Marketing ────────────────────────────────────────────────────────
+  make("googleads", "Google Ads", "MARKETING", "googleads"),
+  make("metaads", "Meta Ads", "MARKETING", "meta"),
+  make("hubspot", "HubSpot", "MARKETING", "hubspot"),
+  make("mailchimp", "Mailchimp", "MARKETING", "mailchimp"),
+  mono("salesforce", "Salesforce", "MARKETING", "salesforce"),
+  make("buffer", "Buffer", "MARKETING", "buffer"),
+  make("hootsuite", "Hootsuite", "MARKETING", "hootsuite"),
+  make("zapier", "Zapier", "MARKETING", "zapier"),
+  make("semrush", "Semrush", "MARKETING", "semrush"),
+  make("substack", "Substack", "MARKETING", "substack"),
+  make("medium", "Medium", "MARKETING", "medium"),
+  mono("linkedin", "LinkedIn", "MARKETING", "linkedin"),
+  make("youtube", "YouTube", "MARKETING", "youtube"),
+  make("tiktok", "TikTok", "MARKETING", "tiktok"),
+  make("instagram", "Instagram", "MARKETING", "instagram"),
+  make("twitter", "X (Twitter)", "MARKETING", "x"),
+
+  // ─── Analytics & data ─────────────────────────────────────────────────
+  make("googleanalytics", "Google Analytics", "ANALYTICS", "googleanalytics"),
+  mono("tableau", "Tableau", "ANALYTICS", "tableau"),
+  mono("powerbi", "Power BI", "ANALYTICS", "powerbi"),
+  make("looker", "Looker", "ANALYTICS", "looker"),
+  make("mixpanel", "Mixpanel", "ANALYTICS", "mixpanel"),
+  make("hotjar", "Hotjar", "ANALYTICS", "hotjar"),
+  mono("excel", "Microsoft Excel", "ANALYTICS", "microsoftexcel"),
+  make("googlesheets", "Google Sheets", "ANALYTICS", "googlesheets"),
+  make("jupyter", "Jupyter", "ANALYTICS", "jupyter"),
+  make("pandas", "pandas", "ANALYTICS", "pandas"),
+  make("numpy", "NumPy", "ANALYTICS", "numpy"),
+  make("tensorflow", "TensorFlow", "ANALYTICS", "tensorflow"),
+  make("pytorch", "PyTorch", "ANALYTICS", "pytorch"),
+  mono("openai", "OpenAI", "ANALYTICS", "openai"),
+
+  // ─── Productivity & collaboration ─────────────────────────────────────
+  mono("notion", "Notion", "PRODUCTIVITY", "notion"),
+  mono("slack", "Slack", "PRODUCTIVITY", "slack"),
+  make("trello", "Trello", "PRODUCTIVITY", "trello"),
+  make("asana", "Asana", "PRODUCTIVITY", "asana"),
+  make("linear", "Linear", "PRODUCTIVITY", "linear"),
+  make("jira", "Jira", "PRODUCTIVITY", "jira"),
+  make("confluence", "Confluence", "PRODUCTIVITY", "confluence"),
+  make("clickup", "ClickUp", "PRODUCTIVITY", "clickup"),
+  make("zoom", "Zoom", "PRODUCTIVITY", "zoom"),
+  mono("teams", "Microsoft Teams", "PRODUCTIVITY", "microsoftteams"),
+  make("discord", "Discord", "PRODUCTIVITY", "discord"),
+  make("airtable", "Airtable", "PRODUCTIVITY", "airtable"),
+  make("googledrive", "Google Drive", "PRODUCTIVITY", "googledrive"),
+  make("googlemeet", "Google Meet", "PRODUCTIVITY", "googlemeet"),
+  mono("word", "Microsoft Word", "PRODUCTIVITY", "microsoftword"),
+  mono("powerpoint", "PowerPoint", "PRODUCTIVITY", "microsoftpowerpoint"),
+  mono("outlook", "Outlook", "PRODUCTIVITY", "microsoftoutlook"),
+];
+
+export const CATEGORY_LABELS: Record<SkillCategory, string> = {
+  LANGUAGE: "Languages",
+  FRAMEWORK: "Frameworks & libraries",
+  DATABASE: "Databases",
+  TOOL: "Tools & platforms",
+  DESIGN: "Design",
+  MARKETING: "Marketing",
+  ANALYTICS: "Analytics & data",
+  PRODUCTIVITY: "Productivity",
+  OTHER: "Other",
+};
+
+// The order categories appear in the picker. Lets us put dev-heavy buckets
+// first while keeping the enum order in the schema alphabetical-ish.
+export const CATEGORY_ORDER: SkillCategory[] = [
+  "LANGUAGE",
+  "FRAMEWORK",
+  "DATABASE",
+  "TOOL",
+  "DESIGN",
+  "MARKETING",
+  "ANALYTICS",
+  "PRODUCTIVITY",
+  "OTHER",
 ];
 
 export function getCatalogSkill(key: string): CatalogSkill | undefined {

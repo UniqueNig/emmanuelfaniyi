@@ -14,6 +14,7 @@ builder.prismaObject("Project", {
     coverImage: t.exposeString("coverImage"),
     gallery: t.exposeStringList("gallery"),
     techStack: t.exposeStringList("techStack"),
+    tags: t.exposeStringList("tags"),
     order: t.exposeInt("order"),
     featured: t.exposeBoolean("featured"),
     published: t.exposeBoolean("published"),

@@ -4,10 +4,11 @@ import { ArrowRight, ArrowDown, Download } from "lucide-react";
 import type { Profile } from "@prisma/client";
 import { Reveal } from "@/components/ui/reveal";
 import { forceDownloadUrl } from "@/lib/download-url";
+import { tenantHref } from "@/lib/tenants";
 
-type Props = { profile: Profile | null };
+type Props = { profile: Profile | null; username: string };
 
-export function Hero({ profile }: Props) {
+export function Hero({ profile, username }: Props) {
   const name = profile?.name ?? "Emmanuel Faniyi";
   const title = profile?.title ?? "Developer";
   const tagline = profile?.tagline ?? "Building digital products with intention.";
@@ -56,7 +57,7 @@ export function Hero({ profile }: Props) {
           <Reveal delay={0.24}>
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <Link
-                href="/projects"
+                href={tenantHref(username, "/projects")}
                 className="group inline-flex items-center gap-2 rounded-full bg-[color:var(--foreground)] px-5 py-2.5 text-sm font-medium text-[color:var(--background)] transition-transform hover:-translate-y-0.5"
               >
                 View projects
@@ -66,27 +67,32 @@ export function Hero({ profile }: Props) {
                 />
               </Link>
               <Link
-                href="/contact"
+                href={tenantHref(username, "/contact")}
                 className="inline-flex items-center gap-2 rounded-full border border-[color:var(--border)] px-5 py-2.5 text-sm font-medium text-[color:var(--foreground)] transition-colors hover:bg-[color:var(--surface)]"
               >
                 Get in touch
               </Link>
-              {profile?.resumeUrl && (
-                <a
-                  href={forceDownloadUrl(
-                    profile.resumeUrl,
-                    `${name.replace(/\s+/g, "_")}_CV`
-                  )}
-                  download
-                  className="group inline-flex items-center gap-2 px-1 text-sm font-medium text-[color:var(--muted)] transition-colors hover:text-brand-500"
-                >
-                  <Download
-                    size={14}
-                    className="transition-transform group-hover:translate-y-0.5"
-                  />
-                  Download CV
-                </a>
-              )}
+              {/* CV download. If the user uploaded a custom PDF use that;
+                  otherwise link to the auto-generated CV route which builds
+                  a PDF from their portfolio data on the fly. */}
+              <a
+                href={
+                  profile?.resumeUrl
+                    ? forceDownloadUrl(
+                        profile.resumeUrl,
+                        `${name.replace(/\s+/g, "_")}_CV`
+                      )
+                    : tenantHref(username, "/cv")
+                }
+                download
+                className="group inline-flex items-center gap-2 px-1 text-sm font-medium text-[color:var(--muted)] transition-colors hover:text-brand-500"
+              >
+                <Download
+                  size={14}
+                  className="transition-transform group-hover:translate-y-0.5"
+                />
+                Download CV
+              </a>
             </div>
           </Reveal>
         </div>

@@ -25,8 +25,8 @@ builder.mutationField("upsertProfile", (t) =>
     type: "Profile",
     args: { input: t.arg({ type: ProfileInput, required: true }) },
     resolve: async (query, _root, { input }, ctx) => {
-      requireAdmin(ctx);
-      const existing = await prisma.profile.findFirst();
+      const session = requireAdmin(ctx);
+      const userId = session.sub;
       const data = {
         name: input.name,
         title: input.title,
@@ -42,10 +42,16 @@ builder.mutationField("upsertProfile", (t) =>
         instagram: input.instagram ?? null,
         dribbble: input.dribbble ?? null,
       };
-      const result = existing
-        ? await prisma.profile.update({ ...query, where: { id: existing.id }, data })
-        : await prisma.profile.create({ ...query, data });
+      // Profile is 1:1 with User (userId is @unique).
+      const result = await prisma.profile.upsert({
+        ...query,
+        where: { userId },
+        update: data,
+        create: { ...data, userId },
+      });
       revalidateTag("profile", { expire: 0 });
+      revalidateTag(`profile:user:${userId}`, { expire: 0 });
+      revalidateTag("discovery", { expire: 0 });
       return result;
     },
   })

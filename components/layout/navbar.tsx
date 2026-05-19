@@ -2,23 +2,35 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { ThemeToggle } from "./theme-toggle";
+import { tenantHref } from "@/lib/tenants";
 
-const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/services", label: "Services" },
-  { href: "/projects", label: "Projects" },
-  { href: "/contact", label: "Contact" },
+type Props = { username: string; brand?: string };
+
+const NAV_PATHS = [
+  { path: "", label: "Home" },
+  { path: "/about", label: "About" },
+  { path: "/services", label: "Services" },
+  { path: "/projects", label: "Projects" },
+  { path: "/contact", label: "Contact" },
 ];
 
-export function Navbar() {
+export function Navbar({ username, brand = "emmanuel" }: Props) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+
+  const links = useMemo(
+    () =>
+      NAV_PATHS.map((n) => ({
+        ...n,
+        href: tenantHref(username, n.path),
+      })),
+    [username]
+  );
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -28,6 +40,15 @@ export function Navbar() {
   }, []);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  const isActive = (href: string) => {
+    if (href === "/" || href === `/u/${username}`) {
+      return pathname === "/" || pathname === `/u/${username}`;
+    }
+    return pathname.startsWith(href);
+  };
+
+  const homeHref = links[0]?.href ?? "/";
 
   return (
     <header
@@ -40,21 +61,18 @@ export function Navbar() {
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link
-          href="/"
+          href={homeHref}
           className="font-mono text-base font-semibold tracking-tight"
         >
-          emmanuel<span className="text-brand-500">.</span>
+          {brand}<span className="text-brand-500">.</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => {
-            const active =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(link.href);
+          {links.map((link) => {
+            const active = isActive(link.href);
             return (
               <Link
-                key={link.href}
+                key={link.path}
                 href={link.href}
                 className={cn(
                   "rounded-full px-4 py-1.5 text-sm transition-colors",
@@ -86,13 +104,10 @@ export function Navbar() {
         <nav className="border-t border-[color:var(--border)] bg-[color:var(--background)] md:hidden">
           <div className="mx-auto max-w-6xl px-6 py-4">
             <ul className="flex flex-col gap-1">
-              {NAV_LINKS.map((link) => {
-                const active =
-                  link.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(link.href);
+              {links.map((link) => {
+                const active = isActive(link.href);
                 return (
-                  <li key={link.href}>
+                  <li key={link.path}>
                     <Link
                       href={link.href}
                       className={cn(

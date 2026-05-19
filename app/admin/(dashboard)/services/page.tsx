@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { Plus, Pencil } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { verifySession } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/admin/ui/button";
 import { ServiceRowActions } from "./service-row-actions";
 
 export default async function ServicesAdminPage() {
-  const services = await prisma.service.findMany({ orderBy: { order: "asc" } });
+  const session = await verifySession();
+  const services = await prisma.service.findMany({
+    where: { userId: session.sub },
+    orderBy: { order: "asc" },
+  });
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">

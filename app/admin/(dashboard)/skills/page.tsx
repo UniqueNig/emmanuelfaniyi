@@ -1,10 +1,13 @@
 import { prisma } from "@/lib/prisma";
+import { verifySession } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/page-header";
 import { SKILLS_CATALOG } from "@/lib/skills-catalog";
 import { SkillsManager } from "./skills-manager";
 
 export default async function SkillsAdminPage() {
+  const session = await verifySession();
   const skills = await prisma.skill.findMany({
+    where: { userId: session.sub },
     orderBy: [{ order: "asc" }, { name: "asc" }],
   });
 

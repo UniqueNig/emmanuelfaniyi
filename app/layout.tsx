@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { ThemeScript } from "@/components/providers/theme-script";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,36 +16,39 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
+// Root-level defaults for the SaaS — they apply to marketing / login / signup /
+// explore / admin. Per-user portfolio pages override these via their own
+// generateMetadata in app/(site)/u/[username]/layout.tsx, so visitors of
+// /u/<name> see THAT user's name, not the SaaS operator's.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Emmanuel Faniyi — Developer & Engineer",
-    template: "%s — Emmanuel Faniyi",
+    default: "Portfolio Builder — Ship a developer-grade portfolio in minutes",
+    template: "%s — Portfolio Builder",
   },
   description:
-    "Emmanuel Faniyi is a developer building modern, performant web and mobile experiences. Explore selected projects, services, and ways to get in touch.",
+    "Build a beautiful, SEO-friendly portfolio with a built-in admin panel. No code, no redeploys — sign up, fill it in, share your link.",
   keywords: [
-    "Emmanuel Faniyi",
-    "Software Developer",
-    "Full-Stack Developer",
-    "Next.js Developer",
-    "Portfolio",
+    "Portfolio Builder",
+    "Portfolio website",
+    "Developer portfolio",
+    "Designer portfolio",
+    "Online resume",
   ],
-  authors: [{ name: "Emmanuel Faniyi" }],
-  creator: "Emmanuel Faniyi",
   openGraph: {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "Emmanuel Faniyi",
-    title: "Emmanuel Faniyi — Developer & Engineer",
+    siteName: "Portfolio Builder",
+    title: "Portfolio Builder — Ship a developer-grade portfolio in minutes",
     description:
-      "Selected work, services, and writing from Emmanuel Faniyi — a developer who ships modern web and mobile products.",
+      "Build a beautiful, SEO-friendly portfolio with a built-in admin panel. Free while in early access.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Emmanuel Faniyi — Developer & Engineer",
-    description: "Selected work, services, and writing from Emmanuel Faniyi.",
+    title: "Portfolio Builder — Ship a developer-grade portfolio in minutes",
+    description:
+      "Build a beautiful, SEO-friendly portfolio with a built-in admin panel.",
   },
   robots: { index: true, follow: true },
 };
@@ -57,20 +60,29 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Read the user's theme preference from the cookie set by ThemeProvider.
+  // Resolving server-side means the initial HTML already has the right
+  // `.dark` / `.light` class — no client script, no flash, no React 19
+  // <script> warning. For first-time visitors with no cookie we default to
+  // `dark`; the provider will flip to system preference after hydration if
+  // they haven't explicitly chosen.
+  const cookieStore = await cookies();
+  const stored = cookieStore.get("theme")?.value;
+  const resolved =
+    stored === "light" || stored === "dark" ? stored : "dark";
+
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased ${resolved}`}
+      style={{ colorScheme: resolved }}
     >
-      <head>
-        <ThemeScript />
-      </head>
       <body className="min-h-full bg-background text-foreground">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider initialTheme={resolved}>{children}</ThemeProvider>
       </body>
     </html>
   );

@@ -4,9 +4,14 @@ import type { Project } from "@prisma/client";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ProjectCard } from "@/components/cards/project-card";
+import { tenantHref } from "@/lib/tenants";
 
-export function ProjectsSection({ projects }: { projects: Project[] }) {
+type Props = { projects: Project[]; username: string };
+
+export function ProjectsSection({ projects, username }: Props) {
   if (projects.length === 0) return null;
+
+  const allProjectsHref = tenantHref(username, "/projects");
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-24 md:py-32">
@@ -24,7 +29,7 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
               description="A handful of things I'm proud of — from solo builds to client engagements. Click any to read the full case study."
             />
             <Link
-              href="/projects"
+              href={allProjectsHref}
               className="group hidden items-center gap-2 text-sm font-medium text-brand-500 hover:underline md:inline-flex"
             >
               All projects
@@ -39,13 +44,17 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
         <Stagger className="grid gap-6 md:grid-cols-2">
           {projects.map((p) => (
             <StaggerItem key={p.id}>
-              <ProjectCard project={p} className="h-full" />
+              <ProjectCard
+                project={p}
+                href={tenantHref(username, `/projects/${p.slug}`)}
+                className="h-full"
+              />
             </StaggerItem>
           ))}
         </Stagger>
 
         <Link
-          href="/projects"
+          href={allProjectsHref}
           className="group inline-flex items-center gap-2 self-start text-sm font-medium text-brand-500 hover:underline md:hidden"
         >
           All projects

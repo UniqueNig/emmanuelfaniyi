@@ -2,109 +2,146 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "../prisma";
 
-// Auto-expiry safety net. In production, admin mutations call
-// revalidateTag(<tag>) for instant freshness. The 60s window only matters when
-// something updates the DB outside the app (seed scripts, MongoDB Compass, etc.)
-// so stale data never sticks around for more than a minute.
+// Each cached fetcher is keyed AND tagged by the owning user so different
+// tenants get isolated cache entries. Admin mutations call
+// `revalidateTag("<resource>:<username>", { expire: 0 })` to invalidate.
+
 const REVALIDATE_SECONDS = 60;
 
-export const getProfile = unstable_cache(
-  async () => prisma.profile.findFirst(),
-  ["profile"],
-  { tags: ["profile"], revalidate: REVALIDATE_SECONDS }
-);
-
-export const getSkills = unstable_cache(
-  async () =>
-    prisma.skill.findMany({
-      orderBy: [{ order: "asc" }, { name: "asc" }],
-    }),
-  ["skills"],
-  { tags: ["skills"], revalidate: REVALIDATE_SECONDS }
-);
-
-export const getServices = unstable_cache(
-  async () =>
-    prisma.service.findMany({
-      where: { published: true },
-      orderBy: { order: "asc" },
-    }),
-  ["services"],
-  { tags: ["services"], revalidate: REVALIDATE_SECONDS }
-);
-
-export const getFeaturedServices = unstable_cache(
-  async () =>
-    prisma.service.findMany({
-      where: { published: true, featured: true },
-      orderBy: { order: "asc" },
-      take: 4,
-    }),
-  ["services-featured"],
-  { tags: ["services"], revalidate: REVALIDATE_SECONDS }
-);
-
-export const getProjects = unstable_cache(
-  async () =>
-    prisma.project.findMany({
-      where: { published: true },
-      orderBy: [{ order: "asc" }, { year: "desc" }],
-    }),
-  ["projects"],
-  { tags: ["projects"], revalidate: REVALIDATE_SECONDS }
-);
-
-export const getFeaturedProjects = unstable_cache(
-  async () =>
-    prisma.project.findMany({
-      where: { published: true, featured: true },
-      orderBy: [{ order: "asc" }, { year: "desc" }],
-      take: 4,
-    }),
-  ["projects-featured"],
-  { tags: ["projects"], revalidate: REVALIDATE_SECONDS }
-);
-
-export const getProjectBySlug = (slug: string) =>
-  unstable_cache(
-    async () => prisma.project.findUnique({ where: { slug } }),
-    [`project-${slug}`],
-    { tags: ["projects", `project-${slug}`], revalidate: REVALIDATE_SECONDS }
+export function getProfile(userId: string) {
+  return unstable_cache(
+    async () => prisma.profile.findFirst({ where: { userId } }),
+    [`profile:${userId}`],
+    { tags: ["profile", `profile:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
+}
 
-export const getAllProjectSlugs = unstable_cache(
-  async () =>
-    prisma.project.findMany({
-      where: { published: true },
-      select: { slug: true },
-    }),
-  ["project-slugs"],
-  { tags: ["projects"], revalidate: REVALIDATE_SECONDS }
-);
+export function getSkills(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.skill.findMany({
+        where: { userId },
+        orderBy: [{ order: "asc" }, { name: "asc" }],
+      }),
+    [`skills:${userId}`],
+    { tags: ["skills", `skills:user:${userId}`], revalidate: REVALIDATE_SECONDS }
+  )();
+}
 
-export const getExperience = unstable_cache(
-  async () =>
-    prisma.experience.findMany({
-      orderBy: [{ order: "asc" }, { startDate: "desc" }],
-    }),
-  ["experience"],
-  { tags: ["experience"], revalidate: REVALIDATE_SECONDS }
-);
+export function getServices(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.service.findMany({
+        where: { userId, published: true },
+        orderBy: { order: "asc" },
+      }),
+    [`services:${userId}`],
+    { tags: ["services", `services:user:${userId}`], revalidate: REVALIDATE_SECONDS }
+  )();
+}
 
-export const getEducation = unstable_cache(
-  async () =>
-    prisma.education.findMany({
-      orderBy: [{ order: "asc" }, { createdAt: "desc" }],
-    }),
-  ["education-list"],
-  { tags: ["education-list"], revalidate: REVALIDATE_SECONDS }
-);
+export function getFeaturedServices(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.service.findMany({
+        where: { userId, published: true, featured: true },
+        orderBy: { order: "asc" },
+        take: 4,
+      }),
+    [`services-featured:${userId}`],
+    { tags: ["services", `services:user:${userId}`], revalidate: REVALIDATE_SECONDS }
+  )();
+}
 
-export const getCertifications = unstable_cache(
-  async () =>
-    prisma.certification.findMany({
-      orderBy: [{ order: "asc" }, { createdAt: "desc" }],
-    }),
-  ["certifications"],
-  { tags: ["certifications"], revalidate: REVALIDATE_SECONDS }
-);
+export function getProjects(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.project.findMany({
+        where: { userId, published: true },
+        orderBy: [{ order: "asc" }, { year: "desc" }],
+      }),
+    [`projects:${userId}`],
+    { tags: ["projects", `projects:user:${userId}`], revalidate: REVALIDATE_SECONDS }
+  )();
+}
+
+export function getFeaturedProjects(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.project.findMany({
+        where: { userId, published: true, featured: true },
+        orderBy: [{ order: "asc" }, { year: "desc" }],
+        take: 4,
+      }),
+    [`projects-featured:${userId}`],
+    { tags: ["projects", `projects:user:${userId}`], revalidate: REVALIDATE_SECONDS }
+  )();
+}
+
+export function getProjectBySlug(userId: string, slug: string) {
+  return unstable_cache(
+    async () =>
+      prisma.project.findUnique({
+        where: { userId_slug: { userId, slug } },
+      }),
+    [`project:${userId}:${slug}`],
+    {
+      tags: ["projects", `projects:user:${userId}`, `project:${userId}:${slug}`],
+      revalidate: REVALIDATE_SECONDS,
+    }
+  )();
+}
+
+export function getAllProjectSlugs(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.project.findMany({
+        where: { userId, published: true },
+        select: { slug: true },
+      }),
+    [`project-slugs:${userId}`],
+    { tags: ["projects", `projects:user:${userId}`], revalidate: REVALIDATE_SECONDS }
+  )();
+}
+
+export function getExperience(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.experience.findMany({
+        where: { userId },
+        orderBy: [{ order: "asc" }, { startDate: "desc" }],
+      }),
+    [`experience:${userId}`],
+    { tags: ["experience", `experience:user:${userId}`], revalidate: REVALIDATE_SECONDS }
+  )();
+}
+
+export function getEducation(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.education.findMany({
+        where: { userId },
+        orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+      }),
+    [`education-list:${userId}`],
+    {
+      tags: ["education-list", `education-list:user:${userId}`],
+      revalidate: REVALIDATE_SECONDS,
+    }
+  )();
+}
+
+export function getCertifications(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.certification.findMany({
+        where: { userId },
+        orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+      }),
+    [`certifications:${userId}`],
+    {
+      tags: ["certifications", `certifications:user:${userId}`],
+      revalidate: REVALIDATE_SECONDS,
+    }
+  )();
+}
