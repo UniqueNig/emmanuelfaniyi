@@ -35,8 +35,17 @@ async function isValidSession(token: string | undefined): Promise<boolean> {
   }
 }
 
+// File-based metadata routes from app/icon.tsx, app/apple-icon.tsx,
+// app/opengraph-image.tsx, etc. Next 16 emits them at /<name>-<hash> with
+// NO file extension, so STATIC_FILE_RE misses them. Without this check the
+// proxy rewrites the favicon URL to /u/<tenant>/icon-<hash> which 404s,
+// and the browser falls back to its default Earth icon.
+const NEXT_METADATA_RE =
+  /^\/(icon|apple-icon|opengraph-image|twitter-image)(-[a-z0-9]+)?(\.\w+)?$/i;
+
 function shouldRewriteToTenant(pathname: string): boolean {
   if (STATIC_FILE_RE.test(pathname)) return false;
+  if (NEXT_METADATA_RE.test(pathname)) return false;
   for (const prefix of NEVER_REWRITE_PREFIXES) {
     if (pathname === prefix || pathname.startsWith(`${prefix}/`)) return false;
   }
