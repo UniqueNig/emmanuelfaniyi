@@ -22,29 +22,29 @@ export default async function ExplorePage() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-[color:var(--background)]/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/"
             className="font-mono text-base font-semibold tracking-tight"
           >
             folo<span className="text-brand-500">nest</span>
           </Link>
-          <nav className="flex items-center gap-2">
+          <nav className="flex items-center gap-1 sm:gap-2">
             <Link
               href="/explore"
-              className="rounded-full px-4 py-1.5 text-sm font-medium text-foreground"
+              className="hidden rounded-full px-4 py-1.5 text-sm font-medium text-foreground sm:inline-flex"
             >
               Explore
             </Link>
             <Link
               href="/login"
-              className="rounded-full px-4 py-1.5 text-sm text-[color:var(--muted)] hover:text-foreground"
+              className="rounded-full px-3 py-1.5 text-sm text-[color:var(--muted)] hover:text-foreground sm:px-4"
             >
               Sign in
             </Link>
             <Link
               href="/signup"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-1.5 text-sm font-medium text-white transition-transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1.5 text-sm font-medium text-white transition-transform hover:-translate-y-0.5 sm:gap-2 sm:px-4"
             >
               Get started
               <ArrowRight size={14} />
