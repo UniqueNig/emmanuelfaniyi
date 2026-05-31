@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { isTenantMode } from "@/lib/tenants";
 import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = {
@@ -12,6 +13,12 @@ export const metadata: Metadata = {
 };
 
 export default async function SignupPage() {
+  // Single-tenant deployments (NEXT_PUBLIC_TENANT_USERNAME set) shouldn't
+  // accept new signups — the tenant user already exists, and anyone else
+  // signing up would just pollute the database with portfolios at /u/<name>
+  // that the owner never asked for.
+  if (isTenantMode()) notFound();
+
   const session = await getSession();
   if (session) redirect("/admin");
 

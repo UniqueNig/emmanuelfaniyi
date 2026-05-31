@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSession, getCurrentRole } from "@/lib/auth";
+import { isTenantMode } from "@/lib/tenants";
 import { ToastProvider } from "@/components/admin/ui/toast";
 import { Shield, ArrowLeft } from "lucide-react";
 
@@ -14,6 +15,11 @@ export default async function PlatformLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Platform admin (moderating users, promoting OWNERs) makes no sense on a
+  // single-tenant deployment — there's only one user. 404 to keep the route
+  // hidden from anyone who tries to navigate to it.
+  if (isTenantMode()) notFound();
+
   const session = await getSession();
   if (!session) redirect("/login?from=/platform");
   const role = await getCurrentRole();
