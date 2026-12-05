@@ -57,11 +57,12 @@ const EXPERIENCE: ExperienceRow[] = [
     company: "Self-employed",
     role: "Freelance Full-Stack Developer",
     location: "Remote",
-    startDate: new Date("2026-12-01"),
+    startDate: new Date("2026-06-01"),
     endDate: null,
     bullets: [
       "Delivered the Africa Banking Cyber-AI & Resilience Summit website for OLAK Events end to end, from the client's event briefs to launch on a custom domain.",
-      "Worked directly with the client through rounds of feedback, turning layout changes and content corrections into same-day releases.",
+      "Built and launched sites for two more clients: the Recruiter Queen job board and career platform, and Xclusive Glow, a headless Shopify store for a luxury beauty and fashion brand.",
+      "Worked directly with clients through rounds of feedback, turning layout changes and content corrections into same-day releases.",
       "Set up hosting on Vercel with MongoDB Atlas and a custom domain, and handed over a content dashboard the client's team runs without a developer.",
     ],
     order: 0,
@@ -71,7 +72,7 @@ const EXPERIENCE: ExperienceRow[] = [
     role: "Frontend Developer",
     location: "Remote",
     startDate: new Date("2025-02-01"),
-    endDate: null,
+    endDate: new Date("2026-06-30"), // CV: Feb 2025 – Jun 2026
     bullets: [
       "Developed and deployed 10+ responsive web applications with React, Next.js and Tailwind CSS, improving user engagement by 20%.",
       "Translated UI/UX designs from Figma into reusable React and Tailwind CSS components, keeping interfaces consistent across products.",
@@ -118,8 +119,8 @@ type CvProject = {
   description: string;
   techStack: string[];
   liveUrl: string;
-  /** Used only when creating; existing values are kept. */
   role: string;
+  /** Used only when creating; existing values are kept. */
   year: number;
   tags: string[];
 };
@@ -168,7 +169,7 @@ const CV_PROJECTS: CvProject[] = [
       "Render",
     ],
     liveUrl: "https://www.recruiterqueen.com",
-    role: "Full-Stack Developer",
+    role: "Freelance Full-Stack Developer",
     year: 2026,
     tags: ["web"],
   },
@@ -254,23 +255,12 @@ const CV_PROJECTS: CvProject[] = [
       "Vercel",
     ],
     liveUrl: "https://www.shopxclusiveglow.com",
-    role: "Full-Stack Developer",
+    role: "Freelance Full-Stack Developer",
     year: 2026,
     tags: ["web", "ecommerce"],
   },
-  {
-    slug: "fanmid-consult",
-    title: "FanMid Consult",
-    summary:
-      "Professional consulting platform with React frontend and Express.js backend.",
-    description:
-      "Developed a consulting platform with service listings, consultation booking and contact workflows, styled with Tailwind CSS for desktop and mobile. Built Express.js REST endpoints for form submissions, service inquiries and client data.",
-    techStack: ["React", "Tailwind CSS", "Express.js", "REST APIs"],
-    liveUrl: "https://fanmidconsult.vercel.app/",
-    role: "Full-Stack Developer",
-    year: 2026,
-    tags: ["web"],
-  },
+  // FanMid Consult was dropped from the CV (to keep it to 2 pages) but stays
+  // on the portfolio as a portfolio-only project.
 ];
 
 /**
@@ -349,6 +339,7 @@ async function main() {
       description: p.description,
       techStack: p.techStack,
       liveUrl: p.liveUrl,
+      role: p.role,
       order,
       featured: true,
       published: true,
@@ -365,7 +356,6 @@ async function main() {
           coverImage: newCover,
           slug: p.slug,
           title: p.title,
-          role: p.role,
           year: p.year,
           tags: p.tags,
           gallery: [],
