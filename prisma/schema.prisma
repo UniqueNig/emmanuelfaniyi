@@ -100,6 +100,9 @@ model Profile {
   tagline   String
   bio       String
   email     String
+  // Optional public phone (E.164 preferred, e.g. +2348134879924). Shown on
+  // the contact page with tel: + WhatsApp links when set.
+  phone     String?
   location  String?
   avatarUrl String?
   resumeUrl String?

@@ -132,7 +132,12 @@ export async function generateCvBuffer(
     .moveDown(0.3)
     .fillColor(MUTED)
     .fontSize(10)
-    .text(profile.email, { align: "center" });
+    .text(
+      profile.phone?.trim()
+        ? `${profile.email}  |  ${profile.phone.trim()}`
+        : profile.email,
+      { align: "center" }
+    );
 
   // Links line — portfolio always present, social links only if set.
   doc.moveDown(0.4);

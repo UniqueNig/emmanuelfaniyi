@@ -39,7 +39,10 @@ export async function generateImageMetadata({
     const version = profile?.updatedAt
       ? new Date(profile.updatedAt).getTime()
       : 0;
-    return [{ id: String(version), size, alt, contentType }];
+    const name = profile?.name?.trim();
+    const role = profile?.title?.trim();
+    const cardAlt = name ? (role ? `${name} — ${role}` : name) : alt;
+    return [{ id: String(version), size, alt: cardAlt, contentType }];
   } catch {
     return [{ id: "0", size, alt, contentType }];
   }

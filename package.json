@@ -13,7 +13,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "setup:avatar": "tsx scripts/setup-avatar.ts",
     "generate:cv": "tsx scripts/generate-cv.ts",
-    "generate:qr": "tsx scripts/generate-qr.ts"
+    "generate:qr": "tsx scripts/generate-qr.ts",
+    "upload:cv": "tsx scripts/upload-cv.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

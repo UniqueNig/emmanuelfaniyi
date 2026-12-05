@@ -22,6 +22,7 @@ type Form = {
   tagline: string;
   bio: string;
   email: string;
+  phone: string;
   location: string;
   avatarUrl: string;
   resumeUrl: string;
@@ -39,6 +40,7 @@ function toForm(p: Profile | null): Form {
     tagline: p?.tagline ?? "",
     bio: p?.bio ?? "",
     email: p?.email ?? "",
+    phone: p?.phone ?? "",
     location: p?.location ?? "",
     avatarUrl: p?.avatarUrl ?? "",
     resumeUrl: p?.resumeUrl ?? "",
@@ -67,6 +69,7 @@ export function ProfileEditor({ initial }: { initial: Profile | null }) {
       tagline: form.tagline.trim(),
       bio: form.bio.trim(),
       email: form.email.trim(),
+      phone: form.phone.trim() || null,
       location: form.location.trim() || null,
       avatarUrl: form.avatarUrl.trim() || null,
       resumeUrl: form.resumeUrl.trim() || null,
@@ -150,6 +153,17 @@ export function ProfileEditor({ initial }: { initial: Profile | null }) {
               required
               value={form.email}
               onChange={(e) => set("email", e.target.value)}
+            />
+          </Field>
+          <Field>
+            <Label htmlFor="phone">Phone (optional)</Label>
+            <Input
+              id="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+234 813 487 9924"
+              value={form.phone}
+              onChange={(e) => set("phone", e.target.value)}
             />
           </Field>
           <Field>

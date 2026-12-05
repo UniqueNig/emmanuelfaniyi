@@ -5,6 +5,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ContactForm } from "@/components/contact/contact-form";
 import { UnverifiedOwnerNotice } from "@/components/contact/unverified-notice";
+import { PhoneLinks } from "@/components/contact/phone-links";
 import { tenantHref } from "@/lib/tenants";
 
 type Props = {
@@ -39,6 +40,10 @@ export function ContactSection({ profile, username, isVerified }: Props) {
                 {profile.email}
               </a>
             )}
+            <PhoneLinks
+              phone={profile?.phone}
+              className="text-[color:var(--foreground)]"
+            />
             {profile?.location && (
               <p className="inline-flex items-center gap-3 text-[color:var(--muted)]">
                 <span className="inline-flex size-9 items-center justify-center rounded-full border border-[color:var(--border)]">

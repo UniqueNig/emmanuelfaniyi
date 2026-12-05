@@ -31,23 +31,27 @@ export async function generateMetadata({
   const title = profile?.title?.trim()
     ? `${displayName} — ${profile.title}`
     : displayName;
-  const description =
+  // Lead with "Name — Title." so search snippets and link previews say who
+  // this is and what they do, then the owner's own one-liner.
+  const summary =
     profile?.tagline?.trim() ||
-    profile?.bio?.trim().slice(0, 160) ||
-    `${displayName}'s portfolio — projects, services, and contact.`;
+    profile?.bio?.trim().slice(0, 120) ||
+    `Portfolio: projects, services, and contact.`;
+  const description = `${title}. ${summary}`;
   const url = `${siteUrl}/u/${username}`;
 
   return {
-    // `default` is what shows on /u/<name>; `template` is used when a child
-    // page (e.g. a project case study) sets its own title — so a project tab
-    // reads "My Project — Jane Doe" instead of inheriting the SaaS template.
+    // `absolute` (not `default`) so the root layout's "%s — Folonest" template
+    // is NOT appended: a `default` title still picks up the parent template.
+    // `template` is used when a child page (e.g. a project case study) sets
+    // its own title, so a project tab reads "My Project — Jane Doe".
     title: {
-      default: title,
+      absolute: title,
       template: `%s — ${displayName}`,
     },
     description,
     alternates: { canonical: url },
-    keywords: [displayName, profile?.title ?? "", "Portfolio", "Builder"]
+    keywords: [displayName, profile?.title ?? "", "Portfolio"]
       .filter(Boolean) as string[],
     authors: [{ name: displayName }],
     creator: displayName,

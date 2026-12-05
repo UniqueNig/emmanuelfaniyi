@@ -8,6 +8,7 @@ builder.prismaObject("Profile", {
     tagline: t.exposeString("tagline"),
     bio: t.exposeString("bio"),
     email: t.exposeString("email"),
+    phone: t.exposeString("phone", { nullable: true }),
     location: t.exposeString("location", { nullable: true }),
     avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
     resumeUrl: t.exposeString("resumeUrl", { nullable: true }),

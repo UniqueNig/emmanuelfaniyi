@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getDisplayName } from "@/lib/data/display-name";
 import { notFound } from "next/navigation";
 import { getProjects } from "@/lib/data/profile";
 import { getUserByUsername } from "@/lib/data/user";
@@ -12,9 +13,10 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
+  const name = await getDisplayName(username);
   return {
-    title: `Projects — ${username}`,
-    description: `Selected projects by ${username}.`,
+    title: "Projects",
+    description: `Selected projects by ${name}.`,
   };
 }
 

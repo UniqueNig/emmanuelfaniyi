@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { getDisplayName } from "@/lib/data/display-name";
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { GithubIcon, LinkedinIcon, TwitterIcon } from "@/components/icons/brand";
@@ -26,9 +27,10 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
+  const name = await getDisplayName(username);
   return {
-    title: `About — ${username}`,
-    description: `About ${username} — background, work philosophy, and the tools they build with.`,
+    title: "About",
+    description: `About ${name}: background, experience, skills, and the tools they build with.`,
   };
 }
 

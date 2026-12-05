@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getDisplayName } from "@/lib/data/display-name";
 import { notFound } from "next/navigation";
 import { Mail, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon, TwitterIcon } from "@/components/icons/brand";
@@ -7,6 +8,7 @@ import { getUserByUsername } from "@/lib/data/user";
 import { Reveal } from "@/components/ui/reveal";
 import { ContactForm } from "@/components/contact/contact-form";
 import { UnverifiedOwnerNotice } from "@/components/contact/unverified-notice";
+import { PhoneLinks } from "@/components/contact/phone-links";
 
 export async function generateMetadata({
   params,
@@ -14,9 +16,10 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
+  const name = await getDisplayName(username);
   return {
-    title: `Contact — ${username}`,
-    description: `Get in touch with ${username}.`,
+    title: "Contact",
+    description: `Get in touch with ${name}.`,
   };
 }
 
@@ -64,6 +67,7 @@ export default async function ContactPage({
                     {profile.email}
                   </a>
                 )}
+                <PhoneLinks phone={profile?.phone} />
                 {profile?.location && (
                   <p className="inline-flex items-center gap-3 text-[color:var(--muted)]">
                     <span className="inline-flex size-9 items-center justify-center rounded-full border border-[color:var(--border)]">

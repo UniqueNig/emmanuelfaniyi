@@ -80,7 +80,12 @@ export function Hero({ profile, username }: Props) {
                   profile?.resumeUrl
                     ? forceDownloadUrl(
                         profile.resumeUrl,
-                        `${name.replace(/\s+/g, "_")}_CV`
+                        // e.g. "Emmanuel_Faniyi_Full-Stack_Developer_CV"
+                        [name, profile.title, "CV"]
+                          .map((s) => s?.trim())
+                          .filter(Boolean)
+                          .join(" ")
+                          .replace(/\s+/g, "_")
                       )
                     : tenantHref(username, "/cv")
                 }
