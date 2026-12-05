@@ -67,7 +67,7 @@ export default async function ContactPage({
                     {profile.email}
                   </a>
                 )}
-                <PhoneLinks phone={profile?.phone} />
+                <PhoneLinks phone={profile?.phone} ownerName={profile?.name} />
                 {profile?.location && (
                   <p className="inline-flex items-center gap-3 text-[color:var(--muted)]">
                     <span className="inline-flex size-9 items-center justify-center rounded-full border border-[color:var(--border)]">

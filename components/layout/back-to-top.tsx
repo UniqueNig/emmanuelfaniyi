@@ -3,8 +3,13 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
+import { cn } from "@/lib/cn";
 
-export function BackToTop() {
+/**
+ * `raised`: sit above the floating WhatsApp button (same bottom-right corner)
+ * instead of in the corner itself.
+ */
+export function BackToTop({ raised = false }: { raised?: boolean }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -29,7 +34,13 @@ export function BackToTop() {
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.95 }}
-          className="fixed bottom-6 right-6 z-40 inline-flex size-11 items-center justify-center rounded-full border border-[color:var(--border)] bg-[color:var(--surface)]/80 text-foreground shadow-lg backdrop-blur-md transition-colors hover:border-brand-500/40 hover:text-brand-500 md:bottom-8 md:right-8"
+          className={cn(
+            "fixed z-40 inline-flex size-11 items-center justify-center rounded-full border border-[color:var(--border)] bg-[color:var(--surface)]/80 text-foreground shadow-lg backdrop-blur-md transition-colors hover:border-brand-500/40 hover:text-brand-500",
+            raised
+              ? // centred over the 56px WhatsApp button, 12px gap
+                "bottom-23 right-7.5 md:bottom-25 md:right-9.5"
+              : "bottom-6 right-6 md:bottom-8 md:right-8"
+          )}
         >
           <ArrowUp size={16} />
         </motion.button>

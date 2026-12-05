@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { BackToTop } from "@/components/layout/back-to-top";
+import { WhatsappButton } from "@/components/contact/whatsapp-button";
 import { TrackView } from "@/components/analytics/track-view";
 import { getUserByUsername } from "@/lib/data/user";
 import { getProfile } from "@/lib/data/profile";
@@ -106,7 +107,8 @@ export default async function TenantLayout({
       <Navbar username={username} brand={brand} />
       <main className="flex-1 pt-16">{children}</main>
       <Footer username={username} brand={brand} socials={socials} />
-      <BackToTop />
+      <WhatsappButton phone={profile?.phone} ownerName={profile?.name} />
+      <BackToTop raised={Boolean(profile?.phone?.trim())} />
     </div>
   );
 }

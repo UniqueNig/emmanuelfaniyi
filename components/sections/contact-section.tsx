@@ -42,6 +42,7 @@ export function ContactSection({ profile, username, isVerified }: Props) {
             )}
             <PhoneLinks
               phone={profile?.phone}
+              ownerName={profile?.name}
               className="text-[color:var(--foreground)]"
             />
             {profile?.location && (

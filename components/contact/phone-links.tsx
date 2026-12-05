@@ -1,5 +1,6 @@
-import { MessageCircle, Phone } from "lucide-react";
-import { telLink, whatsappLink } from "@/lib/phone";
+import { Phone } from "lucide-react";
+import { WhatsappIcon } from "@/components/icons/brand";
+import { portfolioWhatsappMessage, telLink, whatsappLink } from "@/lib/phone";
 import { cn } from "@/lib/cn";
 
 /**
@@ -9,14 +10,17 @@ import { cn } from "@/lib/cn";
 export function PhoneLinks({
   phone,
   className,
+  ownerName,
 }: {
   phone?: string | null;
   className?: string;
+  /** Used to personalise the pre-filled WhatsApp message. */
+  ownerName?: string | null;
 }) {
   const number = phone?.trim();
   if (!number) return null;
   const tel = telLink(number);
-  const wa = whatsappLink(number);
+  const wa = whatsappLink(number, portfolioWhatsappMessage(ownerName));
   if (!tel && !wa) return null;
 
   const linkClass = cn(
@@ -44,7 +48,7 @@ export function PhoneLinks({
           className={linkClass}
         >
           <span className={iconClass}>
-            <MessageCircle size={14} />
+            <WhatsappIcon size={14} />
           </span>
           Chat on WhatsApp
         </a>
