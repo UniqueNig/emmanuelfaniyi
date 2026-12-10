@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Loader2, PenLine, RefreshCw } from "lucide-react";
+import { Loader2, PenLine, RefreshCw, Sparkles } from "lucide-react";
 import { useToast } from "@/components/admin/ui/toast";
 import { newIdea, planWeek } from "@/lib/actions/workspace-content";
 import { btn, field, Labeled } from "./ui";
@@ -57,8 +57,9 @@ export function KeyNotice() {
   );
 }
 
-/** Replaces the day's post with a fresh idea, or with something that really happened. */
-export function NewIdeaButton({ date, posted }: { date: string; posted: boolean }) {
+/** Writes the day's post, or replaces it, with a fresh idea or something that really happened. */
+export function NewIdeaButton({ date, posted = false, empty = false }: { date: string; posted?: boolean; empty?: boolean }) {
+  const Idea = empty ? Sparkles : RefreshCw;
   const [pending, start] = useTransition();
   const [story, setStory] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -71,7 +72,7 @@ export function NewIdeaButton({ date, posted }: { date: string; posted: boolean 
       if (!res.ok) return show("error", res.message);
       dialog.current?.close();
       setStory("");
-      show("success", own ? "Your story is ready" : "New idea ready");
+      show("success", own ? "Your story is ready" : empty ? "Your post is ready" : "New idea ready");
     });
   };
 
@@ -80,9 +81,9 @@ export function NewIdeaButton({ date, posted }: { date: string; posted: boolean 
       <button type="button" disabled={pending} className={btn.secondary} onClick={() => dialog.current?.showModal()}>
         <PenLine size={15} aria-hidden /> Tell my story
       </button>
-      <button type="button" disabled={pending} className={btn.secondary} onClick={() => write("")}>
-        {pending ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <RefreshCw size={15} aria-hidden />}
-        {pending ? "Writing…" : "New idea"}
+      <button type="button" disabled={pending} className={empty ? btn.primary : btn.secondary} onClick={() => write("")}>
+        {pending ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Idea size={15} aria-hidden />}
+        {pending ? "Writing…" : empty ? "Write this post" : "New idea"}
       </button>
 
       <dialog ref={dialog} aria-labelledby="story-title" className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-3xl border border-border bg-surface p-6 text-foreground backdrop:bg-black/60">
@@ -95,7 +96,7 @@ export function NewIdeaButton({ date, posted }: { date: string; posted: boolean 
           <h2 id="story-title" className="mb-4 text-xl font-extrabold">
             What happened?
           </h2>
-          <Labeled label="Your story, in your own words" hint="It replaces this day's post. It goes to Gemini, so leave out client names, phone numbers and anything private.">
+          <Labeled label="Your story, in your own words" hint={`${empty ? "It becomes this day's post." : "It replaces this day's post."} It goes to Gemini, so leave out client names, phone numbers and anything private.`}>
             <textarea
               value={story}
               onChange={(e) => setStory(e.target.value)}

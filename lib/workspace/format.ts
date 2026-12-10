@@ -39,6 +39,20 @@ export function addDays(iso: string, days: number): string {
 export const weekday = (iso: string) => (asDate(iso).getUTCDay() + 6) % 7;
 export const monday = (iso: string) => addDays(iso, -weekday(iso));
 
+/** True only for real days: "2026-02-30" is not one. */
+export function isDate(text: string): boolean {
+  return /^20\d{2}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(asDate(text).getTime()) && addDays(text, 0) === text;
+}
+
+/** "2026-12", 1 -> "2027-01" */
+export function addMonths(month: string, by: number): string {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7);
+}
+export function monthName(month: string): string {
+  return asDate(`${month}-01`).toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
+}
+
 export function longDate(iso: string): string {
   return asDate(iso).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
 }

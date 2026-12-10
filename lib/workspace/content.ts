@@ -22,6 +22,9 @@ const ROTA: { pillar: string; media: MediaType; brief: string }[] = [
   { pillar: "Conversation", media: "graphic", brief: "One easy question business owners or developers will want to answer. Fill points with 3 or 4 short answer options, or leave it empty." },
 ];
 
+/** What a date's post will be for, known before it is written. */
+export const themeFor = (date: string): string => ROTA[weekday(date)].pillar;
+
 export type StudioDay = Omit<ContentDay, "captions" | "media"> & { captions: Captions; media: Media };
 
 const parse = (row: ContentDay): StudioDay => ({ ...row, captions: captionsSchema.parse(row.captions), media: mediaSchema.parse(row.media) });
@@ -211,7 +214,7 @@ export async function fillDays(userId: string, days = 7): Promise<FillResult> {
   const save = (date: string, d: Omit<Written, "date">, starter: string | null) =>
     prisma.contentDay.upsert({
       where: { userId_date: { userId, date } },
-      create: { userId, date, starter, pillar: ROTA[weekday(date)].pillar, topic: d.topic, captions: json(d.captions), comments: d.comments, media: json(d.media), posted: [] },
+      create: { userId, date, starter, pillar: themeFor(date), topic: d.topic, captions: json(d.captions), comments: d.comments, media: json(d.media), posted: [] },
       // Keeps what is already there if two tabs fill the same day.
       update: {},
     });
@@ -246,15 +249,13 @@ export async function fillDays(userId: string, days = 7): Promise<FillResult> {
   return { added, needsKey: false };
 }
 
-/** Replaces one day with a fresh idea, or with the owner's own story. False when nothing usable came back. */
+/** Writes one day, or replaces it, with a fresh idea or the owner's own story. False when nothing usable came back. */
 export async function rewriteDay(userId: string, date: string, story?: string): Promise<boolean> {
   const [d] = await write(userId, [date], story);
   if (!d) return false;
+  const data = { pillar: story ? "My story" : themeFor(date), topic: d.topic, captions: json(d.captions), comments: d.comments, media: json(d.media), posted: [] };
   // `starter` is left alone, so a replaced starter post isn't offered again.
-  await prisma.contentDay.update({
-    where: { userId_date: { userId, date } },
-    data: { pillar: story ? "My story" : ROTA[weekday(date)].pillar, topic: d.topic, captions: json(d.captions), comments: d.comments, media: json(d.media), posted: [] },
-  });
+  await prisma.contentDay.upsert({ where: { userId_date: { userId, date } }, create: { userId, date, ...data }, update: data });
   return true;
 }
 
