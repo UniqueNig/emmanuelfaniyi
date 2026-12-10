@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "studio-daily-posts": {
+      "schedule": "0 5 * * *",
+      "timezone": "Africa/Lagos",
+      "path": "/api/studio/plan"
+    }
+  }
+}

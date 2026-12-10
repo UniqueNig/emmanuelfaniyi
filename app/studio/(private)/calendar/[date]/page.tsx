@@ -44,7 +44,7 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
             <div className="max-w-md">
               <h2 className="text-xl font-bold">No post here yet</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                {fills > now ? `It will be written for you when you open the Studio on or after ${shortDate(fills)}.` : "It will be written for you the next time you open the calendar."} You can also get it now.
+                {fills > now ? `It will be written for you on ${shortDate(fills)}.` : "It will be written for you the next time you open the calendar."} You can also get it now.
               </p>
             </div>
             <NewIdeaButton date={date} empty />

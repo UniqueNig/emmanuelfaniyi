@@ -22,7 +22,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageTitle title="Content calendar" lead="Click any date to open its post. The next seven days are written for you whenever you open the Studio." />
+      <PageTitle title="Content calendar" lead="Click any date to open its post. The next seven days are always written for you." />
       {plan.missing > 0 && (plan.canFill ? <AutoPlan missing={plan.missing} /> : <KeyNotice />)}
 
       <MonthCalendar
