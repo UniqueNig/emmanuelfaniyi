@@ -9,6 +9,12 @@ import { getTenantUsername } from "./tenants";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
+// Google Search Console ownership codes, by main address. Public by design; keep
+// them in place, since Google re-checks. A new domain needs its own entry.
+const GOOGLE_VERIFICATION: Record<string, string> = {
+  "https://emmanuelfaniyi.vercel.app": "1htl3z41EIcXT52Ah7UWywzcPgH2FtIJtKksMyLifFg",
+};
+
 export const SEO_PAGES = ["home", "about", "services", "projects", "contact"] as const;
 export type SeoPage = (typeof SEO_PAGES)[number];
 
@@ -100,6 +106,7 @@ export async function portfolioMetadata(username: string, page: SeoPage): Promis
     title: absolute ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
+    verification: page === "home" ? { google: GOOGLE_VERIFICATION[base] } : undefined,
     openGraph: {
       type: page === "home" || page === "about" ? "profile" : "website",
       locale: "en_US",
