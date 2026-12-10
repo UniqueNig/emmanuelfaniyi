@@ -39,19 +39,21 @@ export function ProcessStepper({ steps }: { steps: Step[] }) {
           animate={{ width: steps.length > 1 ? `${(active / (steps.length - 1)) * 100}%` : "0%" }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         />
-        <ol className="relative flex gap-2 overflow-x-auto no-scrollbar sm:justify-between sm:overflow-visible">
+        {/* Phones: equal columns so every step fits; only scrolls if there are too
+            many. The padding gives the active step's ping room inside the scroller. */}
+        <ol className="relative -my-4 flex overflow-x-auto py-4 no-scrollbar sm:my-0 sm:justify-between sm:gap-2 sm:overflow-visible sm:py-0">
           {steps.map((s, i) => {
             const on = i === active;
             const past = i < active;
             return (
-              <li key={s.id} className="flex shrink-0 flex-col items-center sm:flex-1 sm:first:items-start sm:last:items-end">
+              <li key={s.id} className="flex min-w-13 flex-1 flex-col items-center sm:min-w-0 sm:first:items-start sm:last:items-end">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={on}
                   aria-controls="process-panel"
                   onClick={() => setActive(i)}
-                  className="group flex flex-col items-center gap-2 px-1 sm:first:items-start"
+                  className="group flex flex-col items-center gap-2 sm:px-1 sm:first:items-start"
                 >
                   <span
                     className={cn(
@@ -68,7 +70,7 @@ export function ProcessStepper({ steps }: { steps: Step[] }) {
                   </span>
                   <span
                     className={cn(
-                      "whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.16em] transition-colors",
+                      "text-center font-mono text-[9px] uppercase leading-snug tracking-[0.02em] transition-colors sm:whitespace-nowrap sm:text-[10px] sm:leading-normal sm:tracking-[0.16em]",
                       on ? "text-[color:var(--foreground)]" : "text-[color:var(--muted)]"
                     )}
                   >

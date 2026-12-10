@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "../prisma";
+import { cacheKey } from "./cache-key";
 
 /**
  * Look up a public user record by URL-safe username. Returns null for
@@ -39,7 +40,7 @@ export function getUserByUsername(username: string) {
       const { suspendedAt: _s, deletedAt: _d, ...publicUser } = user;
       return publicUser;
     },
-    [`user-by-username:${username}`],
+    cacheKey(`user-by-username:${username}`),
     { tags: [`user:${username}`], revalidate: 60 }
   )();
 }

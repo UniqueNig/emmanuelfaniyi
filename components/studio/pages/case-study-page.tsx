@@ -127,7 +127,7 @@ export function StudioCaseStudyPage({ username, project, all }: { username: stri
       {/* Cover, framed on a dark accent panel */}
       <section className="px-3 sm:px-5">
         <HeroIn delay={0.2}>
-          <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-band px-4 py-6 sm:rounded-[2.5rem] sm:px-10 sm:py-12 lg:px-16 lg:py-16">
+          <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-band-border bg-band px-4 py-6 sm:rounded-[2.5rem] sm:px-10 sm:py-12 lg:px-16 lg:py-16">
             <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
               <div className="absolute -inset-12 bg-band-grid opacity-50 animate-grid-drift" />
               <div
@@ -187,7 +187,7 @@ export function StudioCaseStudyPage({ username, project, all }: { username: stri
         <section className="px-3 pb-16 sm:px-5 md:pb-24">
           <Link
             href={tenantHref(username, `/projects/${next.slug}`)}
-            className="group relative isolate mx-auto flex max-w-7xl items-center justify-between gap-8 overflow-hidden rounded-[2rem] bg-band px-6 py-10 text-band-fg sm:rounded-[2.5rem] sm:px-10 md:py-14 lg:px-16"
+            className="group relative isolate mx-auto flex max-w-7xl items-center justify-between gap-8 overflow-hidden rounded-[2rem] border border-band-border bg-band px-6 py-10 text-band-fg sm:rounded-[2.5rem] sm:px-10 md:py-14 lg:px-16"
           >
             <div aria-hidden className="absolute inset-0 -z-10 bg-band-grid opacity-40" />
             <div className="min-w-0">

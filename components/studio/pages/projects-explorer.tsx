@@ -58,12 +58,12 @@ function Chip({ label, count, active, onClick }: { label: string; count: number;
       className={cn(
         "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium capitalize transition-colors",
         active
-          ? "border-transparent bg-band text-band-fg"
+          ? "border-transparent bg-[color:var(--foreground)] text-[color:var(--background)]"
           : "border-[color:var(--border)] bg-[color:var(--surface)] text-[color:var(--foreground)] hover:border-brand-500/50"
       )}
     >
       {label}
-      <span className={cn("font-mono text-[10px]", active ? "text-brand-400" : "text-[color:var(--muted)]")}>{count}</span>
+      <span className={cn("font-mono text-[10px]", active ? "opacity-70" : "text-[color:var(--muted)]")}>{count}</span>
     </button>
   );
 }

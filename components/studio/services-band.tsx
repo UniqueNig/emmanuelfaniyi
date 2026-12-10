@@ -22,7 +22,7 @@ export function ServicesBand({
 
   return (
     <section id="services" className="scroll-mt-24 px-3 py-10 sm:px-5">
-      <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-band px-6 py-16 text-band-fg sm:rounded-[2.5rem] sm:px-10 md:py-24 lg:px-16">
+      <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-band-border bg-band px-6 py-16 text-band-fg sm:rounded-[2.5rem] sm:px-10 md:py-24 lg:px-16">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute -inset-12 bg-band-grid opacity-50 animate-grid-drift" />
           <NetworkCanvas className="absolute inset-0 opacity-60" />

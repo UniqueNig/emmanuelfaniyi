@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "../prisma";
+import { cacheKey } from "./cache-key";
 
 // Each cached fetcher is keyed AND tagged by the owning user so different
 // tenants get isolated cache entries. Admin mutations call
@@ -11,7 +12,7 @@ const REVALIDATE_SECONDS = 60;
 export function getProfile(userId: string) {
   return unstable_cache(
     async () => prisma.profile.findFirst({ where: { userId } }),
-    [`profile:${userId}`],
+    cacheKey(`profile:${userId}`),
     { tags: ["profile", `profile:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
 }
@@ -23,7 +24,7 @@ export function getSkills(userId: string) {
         where: { userId },
         orderBy: [{ order: "asc" }, { name: "asc" }],
       }),
-    [`skills:${userId}`],
+    cacheKey(`skills:${userId}`),
     { tags: ["skills", `skills:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
 }
@@ -35,7 +36,7 @@ export function getServices(userId: string) {
         where: { userId, published: true },
         orderBy: { order: "asc" },
       }),
-    [`services:${userId}`],
+    cacheKey(`services:${userId}`),
     { tags: ["services", `services:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
 }
@@ -48,7 +49,7 @@ export function getFeaturedServices(userId: string) {
         orderBy: { order: "asc" },
         take: 4,
       }),
-    [`services-featured:${userId}`],
+    cacheKey(`services-featured:${userId}`),
     { tags: ["services", `services:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
 }
@@ -60,7 +61,7 @@ export function getProjects(userId: string) {
         where: { userId, published: true },
         orderBy: [{ order: "asc" }, { year: "desc" }],
       }),
-    [`projects:${userId}`],
+    cacheKey(`projects:${userId}`),
     { tags: ["projects", `projects:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
 }
@@ -73,7 +74,7 @@ export function getFeaturedProjects(userId: string) {
         orderBy: [{ order: "asc" }, { year: "desc" }],
         take: 4,
       }),
-    [`projects-featured:${userId}`],
+    cacheKey(`projects-featured:${userId}`),
     { tags: ["projects", `projects:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
 }
@@ -84,7 +85,7 @@ export function getProjectBySlug(userId: string, slug: string) {
       prisma.project.findUnique({
         where: { userId_slug: { userId, slug } },
       }),
-    [`project:${userId}:${slug}`],
+    cacheKey(`project:${userId}:${slug}`),
     {
       tags: ["projects", `projects:user:${userId}`, `project:${userId}:${slug}`],
       revalidate: REVALIDATE_SECONDS,
@@ -99,7 +100,7 @@ export function getAllProjectSlugs(userId: string) {
         where: { userId, published: true },
         select: { slug: true },
       }),
-    [`project-slugs:${userId}`],
+    cacheKey(`project-slugs:${userId}`),
     { tags: ["projects", `projects:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
 }
@@ -111,7 +112,7 @@ export function getExperience(userId: string) {
         where: { userId },
         orderBy: [{ order: "asc" }, { startDate: "desc" }],
       }),
-    [`experience:${userId}`],
+    cacheKey(`experience:${userId}`),
     { tags: ["experience", `experience:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
 }
@@ -123,7 +124,7 @@ export function getEducation(userId: string) {
         where: { userId },
         orderBy: [{ order: "asc" }, { createdAt: "desc" }],
       }),
-    [`education-list:${userId}`],
+    cacheKey(`education-list:${userId}`),
     {
       tags: ["education-list", `education-list:user:${userId}`],
       revalidate: REVALIDATE_SECONDS,
@@ -138,7 +139,7 @@ export function getCertifications(userId: string) {
         where: { userId },
         orderBy: [{ order: "asc" }, { createdAt: "desc" }],
       }),
-    [`certifications:${userId}`],
+    cacheKey(`certifications:${userId}`),
     {
       tags: ["certifications", `certifications:user:${userId}`],
       revalidate: REVALIDATE_SECONDS,
@@ -153,7 +154,7 @@ export function getFaqs(userId: string) {
         where: { userId },
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
       }),
-    [`faqs:${userId}`],
+    cacheKey(`faqs:${userId}`),
     { tags: ["faqs", `faqs:user:${userId}`], revalidate: REVALIDATE_SECONDS }
   )();
 }
@@ -165,7 +166,7 @@ export function getProcessSteps(userId: string) {
         where: { userId },
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
       }),
-    [`process-steps:${userId}`],
+    cacheKey(`process-steps:${userId}`),
     {
       tags: ["process-steps", `process-steps:user:${userId}`],
       revalidate: REVALIDATE_SECONDS,

@@ -50,7 +50,7 @@ export async function StudioAboutPage({ username, profile, skills, experience, e
         badge="About"
         label={badge.title}
         lead={`Hi, I'm ${first}.`}
-        accent={isBuilder(badge.title) ? "Engineer first." : "Here's my story."}
+        accent={isBuilder(badge.title) ? "I build for the web." : "Here's my story."}
         intro={
           <>
             {profile?.tagline && <p className="text-lg font-medium text-[color:var(--foreground)] sm:text-xl">{profile.tagline}</p>}
@@ -117,7 +117,7 @@ export async function StudioAboutPage({ username, profile, skills, experience, e
       {/* Stack, on a dark panel */}
       {skills.length > 0 && (
         <section className="px-3 py-6 sm:px-5">
-          <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-band px-6 py-16 text-band-fg sm:rounded-[2.5rem] sm:px-10 md:py-24 lg:px-16">
+          <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-band-border bg-band px-6 py-16 text-band-fg sm:rounded-[2.5rem] sm:px-10 md:py-24 lg:px-16">
             <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
               <div className="absolute -inset-12 bg-band-grid opacity-50 animate-grid-drift" />
               <div

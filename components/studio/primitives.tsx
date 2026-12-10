@@ -33,7 +33,7 @@ export function Eyebrow({
         </span>
       )}
       {badge != null && (
-        <span className="rounded-full bg-band px-2.5 py-0.5 text-[10px] font-semibold text-band-fg">{badge}</span>
+        <span className="rounded-full bg-[color:var(--foreground)] px-2.5 py-0.5 text-[10px] font-semibold text-[color:var(--background)]">{badge}</span>
       )}
       {index == null && badge == null && <span className="ml-2 size-1.5 rounded-full bg-brand-500" />}
       {children}
