@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Camera, Check, Copy, Download, ExternalLink, Loader2, Pencil } from "lucide-react";
+import { Camera, Check, Download, ExternalLink, Loader2, Pencil } from "lucide-react";
 import { useToast } from "@/components/admin/ui/toast";
 import { markPosted, saveCaption } from "@/lib/actions/workspace-content";
 import { cn } from "@/lib/cn";
 import { clock } from "@/lib/workspace/format";
 import { GRAPHIC_SIZES, PLATFORM_LABEL, PLATFORMS, type Captions, type GraphicSize, type Media, type Platform } from "@/lib/workspace/types";
+import { CopyButton } from "./copy-button";
 import { MediaTag } from "./media-tag";
 import { btn, Card, CardTitle, field } from "./ui";
 
@@ -39,7 +40,6 @@ export function DayView({ day, times }: { day: Day; times: Record<Platform, stri
 function CaptionsPanel({ day, times, order }: { day: Day; times: Record<Platform, string>; order: Platform[] }) {
   const [active, setActive] = useState<Platform>(order.find((p) => !day.posted.includes(p)) ?? order[0]);
   const [draft, setDraft] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
   const { show } = useToast();
   const text = day.captions[active];
@@ -50,16 +50,6 @@ function CaptionsPanel({ day, times, order }: { day: Day; times: Record<Platform
     if (draft !== null && draft !== text && !window.confirm("Leave without saving your changes to this caption?")) return;
     setActive(p);
     setDraft(null);
-    setCopied(false);
-  };
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(shown);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      show("error", "Your browser blocked copying. Select the text and copy it instead.");
-    }
   };
   const run = (action: () => Promise<{ ok: boolean; message?: string }>, done?: () => void) =>
     start(async () => {
@@ -117,10 +107,7 @@ function CaptionsPanel({ day, times, order }: { day: Day; times: Record<Platform
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {draft === null ? (
             <>
-              <button type="button" onClick={copy} className={btn.primary}>
-                {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
-                <span aria-live="polite">{copied ? "Copied" : "Copy caption"}</span>
-              </button>
+              <CopyButton key={active} text={text} name="Caption" label="Copy caption" className={btn.primary} />
               <a href={openUrl[active](text)} target="_blank" rel="noreferrer" className={btn.secondary}>
                 Open {PLATFORM_LABEL[active]} <ExternalLink size={14} aria-hidden />
               </a>
@@ -149,18 +136,6 @@ function CaptionsPanel({ day, times, order }: { day: Day; times: Record<Platform
 }
 
 function CommentsPanel({ comments }: { comments: string[] }) {
-  const [copied, setCopied] = useState<number | null>(null);
-  const { show } = useToast();
-  const copy = async (i: number) => {
-    try {
-      await navigator.clipboard.writeText(comments[i]);
-      setCopied(i);
-      setTimeout(() => setCopied((c) => (c === i ? null : c)), 2500);
-    } catch {
-      show("error", "Your browser blocked copying. Select the text and copy it instead.");
-    }
-  };
-
   return (
     <Card>
       <CardTitle>Comments to post under it</CardTitle>
@@ -171,10 +146,7 @@ function CommentsPanel({ comments }: { comments: string[] }) {
         {comments.map((c, i) => (
           <li key={i} className="flex items-start gap-3 rounded-2xl bg-background p-4">
             <p className="min-w-0 flex-1 break-words text-[15px] leading-relaxed">{c}</p>
-            <button type="button" onClick={() => copy(i)} aria-label={`Copy comment ${i + 1}`} className={cn(btn.secondary, "shrink-0 px-3")}>
-              {copied === i ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
-              <span aria-live="polite">{copied === i ? "Copied" : "Copy"}</span>
-            </button>
+            <CopyButton text={c} name={`Comment ${i + 1}`} className={cn(btn.secondary, "shrink-0 px-3")} />
           </li>
         ))}
       </ol>

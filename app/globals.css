@@ -220,6 +220,11 @@ body {
 }
 
 @layer base {
+  /* Tailwind leaves the arrow on buttons, which makes them look dead. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
   /* Archivo, extended: big headings widest, smaller display text a touch less. */
   [data-design="studio"] :is(h1, h2, h3) {
     font-family: var(--font-display);
