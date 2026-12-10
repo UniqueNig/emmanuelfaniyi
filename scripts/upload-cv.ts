@@ -22,7 +22,7 @@ process.loadEnvFile(".env");
 const prisma = new PrismaClient();
 
 const DEFAULT_FILE =
-  "C:\\Users\\user\\OneDrive\\Desktop\\Emmanuel-Faniyi-CV\\output\\Abeokuta\\Emmanuel_Faniyi_Full-Stack_Developer_CV.pdf";
+  "C:\\Users\\user\\OneDrive\\Desktop\\Emmanuel-Faniyi-CV\\output\\Lagos\\Emmanuel_Faniyi_Full-Stack_Developer_CV.pdf";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);

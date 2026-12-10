@@ -3,6 +3,8 @@ import { verifySession } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/page-header";
 import { ProfileEditor } from "./profile-editor";
 import { ThemePicker } from "./theme-picker";
+import { DesignPicker } from "./design-picker";
+import { resolveDesign } from "@/lib/designs";
 import type { ThemeKey } from "@/lib/themes";
 
 export default async function ProfileAdminPage() {
@@ -18,6 +20,7 @@ export default async function ProfileAdminPage() {
         description="Your bio, photo, and social links — shown across the public site."
       />
       <div className="flex flex-col gap-8">
+        <DesignPicker current={resolveDesign(profile?.design)} />
         <ThemePicker
           currentAccent={(profile?.accent as ThemeKey | null) ?? "default"}
           username={session.username}

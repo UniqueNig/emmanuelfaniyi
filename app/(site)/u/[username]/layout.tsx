@@ -6,8 +6,13 @@ import { BackToTop } from "@/components/layout/back-to-top";
 import { WhatsappButton } from "@/components/contact/whatsapp-button";
 import { TrackView } from "@/components/analytics/track-view";
 import { getUserByUsername } from "@/lib/data/user";
-import { getProfile } from "@/lib/data/profile";
+import { getProfile, getServices } from "@/lib/data/profile";
 import { resolveTheme, themeCssVars } from "@/lib/themes";
+import { resolveDesign } from "@/lib/designs";
+import { StudioNavbar } from "@/components/studio/navbar";
+import { StudioFooter } from "@/components/studio/footer";
+import { MotionRoot } from "@/components/studio/motion-root";
+import { studioDisplay, studioSignature } from "@/components/studio/fonts";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -94,15 +99,67 @@ export default async function TenantLayout({
   };
   const theme = resolveTheme(profile?.accent);
   const themeCss = themeCssVars(profile?.accent);
+  const themeStyle = themeCss && (
+    // The override sets --color-brand-* on the matching data attribute,
+    // so every `bg-brand-500` / `text-brand-500` inside this subtree
+    // resolves to the user's chosen palette via the CSS cascade.
+    <style dangerouslySetInnerHTML={{ __html: themeCss }} />
+  );
+
+  if (resolveDesign(profile?.design) === "studio") {
+    const services = await getServices(user.id);
+    const studioSocials = [
+      { label: "GitHub", href: profile?.github },
+      { label: "LinkedIn", href: profile?.linkedin },
+      { label: "X / Twitter", href: profile?.twitter },
+      { label: "Instagram", href: profile?.instagram },
+      { label: "Dribbble", href: profile?.dribbble },
+    ].filter((x): x is { label: string; href: string } => Boolean(x.href?.trim()));
+    return (
+      <div
+        id="top"
+        data-portfolio-theme={theme?.key ?? "default"}
+        data-design="studio"
+        className={`${studioDisplay.variable} ${studioSignature.variable} relative flex min-h-screen flex-col overflow-x-clip`}
+      >
+        {themeStyle}
+        <MotionRoot>
+          <TrackView username={username} />
+          <StudioNavbar
+            username={username}
+            name={profile?.name?.trim() || username}
+            services={services.map((s) => ({
+              id: s.id,
+              title: s.title,
+              priceFrom: s.priceFrom,
+              priceFromUsd: s.priceFromUsd,
+              timeline: s.timeline,
+            }))}
+            phone={profile?.phone}
+            resumeUrl={profile?.resumeUrl}
+            socials={studioSocials.map((x) => ({ label: x.label === "X / Twitter" ? "X" : x.label, href: x.href! }))}
+          />
+          <main className="flex-1 pt-20 sm:pt-24">{children}</main>
+          <StudioFooter
+            username={username}
+            brand={brand}
+            name={profile?.name ?? username}
+            email={profile?.email}
+            phone={profile?.phone}
+            location={profile?.location}
+            services={services.map((s) => ({ title: s.title }))}
+            socials={studioSocials}
+          />
+          <WhatsappButton phone={profile?.phone} ownerName={profile?.name} />
+          <BackToTop raised={Boolean(profile?.phone?.trim())} />
+        </MotionRoot>
+      </div>
+    );
+  }
 
   return (
     <div data-portfolio-theme={theme?.key ?? "default"}>
-      {themeCss && (
-        // The override sets --color-brand-* on the matching data attribute,
-        // so every `bg-brand-500` / `text-brand-500` inside this subtree
-        // resolves to the user's chosen palette via the CSS cascade.
-        <style dangerouslySetInnerHTML={{ __html: themeCss }} />
-      )}
+      {themeStyle}
       <TrackView username={username} />
       <Navbar username={username} brand={brand} />
       <main className="flex-1 pt-16">{children}</main>

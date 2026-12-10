@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getDisplayName } from "@/lib/data/display-name";
 import { notFound } from "next/navigation";
-import { getServices } from "@/lib/data/profile";
+import { getFaqs, getProcessSteps, getProfile, getServices } from "@/lib/data/profile";
+import { resolveDesign } from "@/lib/designs";
+import { StudioServicesPage } from "@/components/studio/pages/services-page";
 import { getUserByUsername } from "@/lib/data/user";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { ServiceCard } from "@/components/cards/service-card";
@@ -28,7 +30,12 @@ export default async function ServicesPage({
   const { username } = await params;
   const user = await getUserByUsername(username);
   if (!user) notFound();
-  const services = await getServices(user.id);
+  const [services, profile] = await Promise.all([getServices(user.id), getProfile(user.id)]);
+
+  if (resolveDesign(profile?.design) === "studio") {
+    const [faqs, steps] = await Promise.all([getFaqs(user.id), getProcessSteps(user.id)]);
+    return <StudioServicesPage username={username} profile={profile} services={services} faqs={faqs} steps={steps} />;
+  }
 
   return (
     <>

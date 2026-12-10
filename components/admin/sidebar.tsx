@@ -12,6 +12,7 @@ import {
   Building2,
   GraduationCap,
   Award,
+  MessagesSquare,
   Inbox,
   Settings,
   Shield,
@@ -33,6 +34,7 @@ const NAV: NavItem[] = [
   { href: "/admin/experience", label: "Experience", icon: Building2 },
   { href: "/admin/education", label: "Education", icon: GraduationCap },
   { href: "/admin/certifications", label: "Certifications", icon: Award },
+  { href: "/admin/faq", label: "FAQ & Process", icon: MessagesSquare },
   { href: "/admin/messages", label: "Messages", icon: Inbox },
   { href: "/admin/account", label: "Account", icon: Settings },
 ];

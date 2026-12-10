@@ -48,6 +48,8 @@ model User {
   experiences    Experience[]
   education      Education[]
   certifications Certification[]
+  faqs           Faq[]
+  processSteps   ProcessStep[]
   messages       ContactMessage[]
   events         AccountEvent[]
   pageViews      PageView[]
@@ -109,6 +111,8 @@ model Profile {
   // Theme preset key (e.g. "indigo", "emerald"). Null = default brand.
   // See lib/themes.ts for the canonical list.
   accent    String?
+  // Page design ("classic" | "studio"). Null = classic. See lib/designs.ts.
+  design    String?
   github    String?
   linkedin  String?
   twitter   String?
@@ -153,6 +157,12 @@ model Service {
   description String
   icon        String?
   features    String[]
+  // Optional starting prices and timeline, free text (e.g. "₦250,000",
+  // "2–4 weeks"). Shown on the Studio design's services list. priceFromUsd
+  // is an optional second price; when set, visitors get a ₦/$ switch.
+  priceFrom    String?
+  priceFromUsd String?
+  timeline    String?
   order       Int      @default(0)
   featured    Boolean  @default(true)
   published   Boolean  @default(true)
@@ -261,6 +271,40 @@ model Certification {
   order         Int      @default(0)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ─── FAQ (Studio design) ──────────────────────────────────────────────
+
+model Faq {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String?  @db.ObjectId
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  question  String
+  answer    String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ─── How-I-work steps (Studio design) ─────────────────────────────────
+
+model ProcessStep {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String?  @db.ObjectId
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String
+  // Optional short label, e.g. "Day 1" or "Week 2–4".
+  duration    String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([userId])
 }

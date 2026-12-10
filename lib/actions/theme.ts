@@ -4,6 +4,7 @@ import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { verifySession } from "@/lib/auth";
 import { resolveTheme, type ThemeKey } from "@/lib/themes";
+import type { DesignKey } from "@/lib/designs";
 
 export type ThemeState =
   | { status: "idle" }
@@ -66,4 +67,35 @@ export async function updateAccentAction(
     message: "Theme saved.",
     accent: (persist ?? "default") as ThemeKey,
   };
+}
+
+export type DesignState =
+  | { status: "idle" }
+  | { status: "success"; message: string; design: DesignKey }
+  | { status: "error"; message: string };
+
+/** Switch the public portfolio between the Classic and Studio page designs. */
+export async function updateDesignAction(
+  _prev: DesignState,
+  formData: FormData
+): Promise<DesignState> {
+  const session = await verifySession();
+  const raw = String(formData.get("design") ?? "").trim();
+  if (raw !== "classic" && raw !== "studio") {
+    return { status: "error", message: "Unknown design." };
+  }
+  // Classic stores null, like the default accent, so untouched profiles and
+  // classic ones look the same in the database.
+  const persist = raw === "classic" ? null : raw;
+
+  const result = await prisma.profile.updateMany({
+    where: { userId: session.sub },
+    data: { design: persist },
+  });
+  if (result.count === 0) {
+    return { status: "error", message: "Finish your profile first." };
+  }
+
+  revalidateTag(`profile:user:${session.sub}`, { expire: 0 });
+  return { status: "success", message: "Design saved.", design: raw };
 }

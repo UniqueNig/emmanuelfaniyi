@@ -33,6 +33,38 @@
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 
   --shadow-glow: 0 0 32px -8px rgb(45 91 255 / 0.4);
+
+  /* Studio design motion (see the "Studio design" block below). */
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-marquee-reverse: marquee var(--marquee-duration, 40s) linear infinite reverse;
+  --animate-grid-drift: grid-drift 24s linear infinite;
+  --animate-scan: scan 7s var(--ease-in-out-soft) infinite;
+  --animate-blink: blink 1.1s steps(2, start) infinite;
+  --animate-spin-slow: spin 22s linear infinite;
+  --animate-rise: rise 0.9s var(--ease-out-soft) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(var(--rise-from, 24px)); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes grid-drift {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(48px, 48px, 0); }
+  }
+  @keyframes scan {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(var(--scan-distance, 640px)); opacity: 0; }
+  }
+  @keyframes blink {
+    to { visibility: hidden; }
+  }
 }
 
 :root {
@@ -52,6 +84,14 @@
 }
 
 @theme inline {
+  --font-display: var(--font-studio-display), var(--font-geist-sans), sans-serif;
+  --font-signature: var(--font-studio-signature), cursive;
+  --color-band: var(--band);
+  --color-band-2: var(--band-2);
+  --color-band-fg: var(--band-fg);
+  --color-band-muted: var(--band-muted);
+  --color-band-border: var(--band-border);
+  --color-accent-ink: var(--accent-ink);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -133,4 +173,111 @@ body {
 .react-international-phone-input-container .react-international-phone-country-selector-button:focus {
   outline: none;
   border-color: var(--color-brand-500);
+}
+
+/* ─── Studio design ─────────────────────────────────────────────────────
+ * Applied when a portfolio's Profile.design is "studio": the tenant layout
+ * renders a [data-design="studio"] wrapper. Tokens are set on :root via
+ * :has() so <body> (and overscroll areas) pick up the same background.
+ *
+ *  --band*      dark contrast sections (services, marquee, contact)
+ *  --accent-ink accent colour for text; darker in light mode for contrast
+ *               (defined on the wrapper itself, see below)
+ */
+:root:has([data-design="studio"]) {
+  --background: #f4f5f0;
+  --foreground: #0d0f0c;
+  --surface: #ffffff;
+  --border: #e2e4dc;
+  --muted: #5b6056;
+  --band: #0c0f0d;
+  --band-2: #141916;
+  --band-fg: #f2f4ef;
+  --band-muted: #9ba39a;
+  --band-border: #252c27;
+}
+
+.dark:has([data-design="studio"]) {
+  --background: #070b18;
+  --foreground: #eef2f8;
+  --surface: #0d1428;
+  --border: #1b2540;
+  --muted: #8f9ab3;
+  --band: #04070f;
+  --band-2: #0a1122;
+  --band-fg: #eef2f8;
+  --band-muted: #8f9ab3;
+  --band-border: #1b2540;
+}
+
+/* Set on the wrapper (not :root) so it resolves against the portfolio's own
+   accent palette, which is also scoped to that element. */
+[data-design="studio"] {
+  --accent-ink: var(--color-brand-600);
+}
+.dark [data-design="studio"] {
+  --accent-ink: var(--color-brand-400);
+}
+
+@layer base {
+  /* Archivo, extended: big headings widest, smaller display text a touch less. */
+  [data-design="studio"] :is(h1, h2, h3) {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    letter-spacing: -0.03em;
+  }
+  [data-design="studio"] :is(h3, .font-display) {
+    font-stretch: 106%;
+  }
+}
+
+/* Faint dot grid, for light surfaces. */
+@utility bg-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+/* Line grid for dark bands, in the accent colour (drifts with animate-grid-drift). */
+@utility bg-band-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-brand-500) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-brand-500) 9%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Accent strip with ruler ticks, behind the top of the Studio navbar. */
+@utility bg-ruler {
+  background-color: var(--color-brand-500);
+  background-image:
+    linear-gradient(90deg, color-mix(in oklab, var(--color-brand-900) 55%, transparent) 2px, transparent 2px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-brand-900) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-brand-900) 25%, transparent));
+  background-size: 64px 46%, 8px 22%, 100% 100%;
+  background-position: 0 100%, 0 100%, 0 0;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+}
+
+/* Fades the edges of a horizontally scrolling strip. */
+@utility mask-fade-x {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-design="studio"] *,
+  [data-design="studio"] *::before,
+  [data-design="studio"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

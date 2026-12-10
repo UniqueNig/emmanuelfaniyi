@@ -12,6 +12,9 @@ import {
   getCertifications,
 } from "@/lib/data/profile";
 import { getUserByUsername } from "@/lib/data/user";
+import { getProjects } from "@/lib/data/profile";
+import { resolveDesign } from "@/lib/designs";
+import { StudioAboutPage } from "@/components/studio/pages/about-page";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SkillTile } from "@/components/ui/skill-badge";
@@ -51,6 +54,21 @@ export default async function AboutPage({
       getEducation(user.id),
       getCertifications(user.id),
     ]);
+
+  if (resolveDesign(profile?.design) === "studio") {
+    const projects = await getProjects(user.id);
+    return (
+      <StudioAboutPage
+        username={username}
+        profile={profile}
+        skills={skills}
+        experience={experience}
+        education={education}
+        certifications={certifications}
+        projectCount={projects.length}
+      />
+    );
+  }
 
   return (
     <>

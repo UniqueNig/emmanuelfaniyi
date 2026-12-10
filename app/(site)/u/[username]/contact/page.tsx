@@ -3,7 +3,9 @@ import { getDisplayName } from "@/lib/data/display-name";
 import { notFound } from "next/navigation";
 import { Mail, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon, TwitterIcon } from "@/components/icons/brand";
-import { getProfile } from "@/lib/data/profile";
+import { getFaqs, getProfile } from "@/lib/data/profile";
+import { resolveDesign } from "@/lib/designs";
+import { StudioContactPage } from "@/components/studio/pages/contact-page";
 import { getUserByUsername } from "@/lib/data/user";
 import { Reveal } from "@/components/ui/reveal";
 import { ContactForm } from "@/components/contact/contact-form";
@@ -32,6 +34,11 @@ export default async function ContactPage({
   const user = await getUserByUsername(username);
   if (!user) notFound();
   const profile = await getProfile(user.id);
+
+  if (resolveDesign(profile?.design) === "studio") {
+    const faqs = await getFaqs(user.id);
+    return <StudioContactPage username={username} profile={profile} isVerified={Boolean(user.emailVerified)} faqs={faqs} />;
+  }
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-24 md:py-32">

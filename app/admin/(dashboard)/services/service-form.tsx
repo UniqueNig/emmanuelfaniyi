@@ -27,6 +27,9 @@ type Form = {
   description: string;
   icon: string;
   features: string[];
+  priceFrom: string;
+  priceFromUsd: string;
+  timeline: string;
   order: number;
   featured: boolean;
   published: boolean;
@@ -39,6 +42,9 @@ function toForm(s: Service | null): Form {
     description: s?.description ?? "",
     icon: s?.icon ?? "Sparkles",
     features: s?.features ?? [],
+    priceFrom: s?.priceFrom ?? "",
+    priceFromUsd: s?.priceFromUsd ?? "",
+    timeline: s?.timeline ?? "",
     order: s?.order ?? 0,
     featured: s?.featured ?? true,
     published: s?.published ?? true,
@@ -64,6 +70,9 @@ export function ServiceForm({ initial }: { initial: Service | null }) {
       description: form.description.trim(),
       icon: form.icon || null,
       features: form.features.filter((f) => f.trim()),
+      priceFrom: form.priceFrom.trim() || null,
+      priceFromUsd: form.priceFromUsd.trim() || null,
+      timeline: form.timeline.trim() || null,
       order: form.order,
       featured: form.featured,
       published: form.published,
@@ -133,6 +142,44 @@ export function ServiceForm({ initial }: { initial: Service | null }) {
             ))}
           </Select>
         </Field>
+        <div className="grid gap-5 sm:grid-cols-3">
+          <Field>
+            <Label htmlFor="priceFrom" hint="optional, shown as “from …”">
+              Starting price
+            </Label>
+            <Input
+              id="priceFrom"
+              placeholder="e.g. ₦250,000 or $500"
+              value={form.priceFrom}
+              onChange={(e) => set("priceFrom", e.target.value)}
+            />
+          </Field>
+          <Field>
+            <Label htmlFor="priceFromUsd" hint="optional">
+              Price in USD
+            </Label>
+            <Input
+              id="priceFromUsd"
+              placeholder="e.g. $500"
+              value={form.priceFromUsd}
+              onChange={(e) => set("priceFromUsd", e.target.value)}
+            />
+          </Field>
+          <Field>
+            <Label htmlFor="timeline" hint="optional">
+              Typical timeline
+            </Label>
+            <Input
+              id="timeline"
+              placeholder="e.g. 2–4 weeks"
+              value={form.timeline}
+              onChange={(e) => set("timeline", e.target.value)}
+            />
+          </Field>
+        </div>
+        <p className="-mt-2 text-xs text-[color:var(--muted)]">
+          Used by the Studio design. Leave the price empty to show “Custom quote”. Set both prices to give visitors a ₦ / $ switch.
+        </p>
         <Field>
           <Label hint="press Enter after each one">Features</Label>
           <TagInput

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getDisplayName } from "@/lib/data/display-name";
 import { notFound } from "next/navigation";
-import { getProjects } from "@/lib/data/profile";
+import { getProfile, getProjects } from "@/lib/data/profile";
+import { resolveDesign } from "@/lib/designs";
+import { StudioProjectsPage } from "@/components/studio/pages/projects-page";
 import { getUserByUsername } from "@/lib/data/user";
 import { Reveal } from "@/components/ui/reveal";
 import { ProjectsExplorer } from "./projects-explorer";
@@ -28,7 +30,11 @@ export default async function ProjectsPage({
   const { username } = await params;
   const user = await getUserByUsername(username);
   if (!user) notFound();
-  const projects = await getProjects(user.id);
+  const [projects, profile] = await Promise.all([getProjects(user.id), getProfile(user.id)]);
+
+  if (resolveDesign(profile?.design) === "studio") {
+    return <StudioProjectsPage username={username} projects={projects} />;
+  }
 
   return (
     <>

@@ -20,7 +20,7 @@ async function main() {
     tagline: "Building responsive, performant web products end-to-end.",
     bio: "Full-Stack Developer with 3+ years of experience building fast, responsive and SEO-optimised web applications with React, Next.js, TypeScript, Node.js and MongoDB. I have shipped 15+ production websites and apps for SMEs, NGOs, startups and event organisers, taking them from Figma designs to deployed products with admin dashboards, authentication, payments and REST and GraphQL APIs. I write clean, reusable code, improve page speed (load times cut by up to 40%) and deliver on time in remote Agile teams. Open to full-time, contract and remote roles.",
     email: "faniyiemmanuel2018@gmail.com",
-    location: "Abeokuta, Ogun State, Nigeria",
+    location: "Lagos, Nigeria",
     github: "https://github.com/UniqueNig",
     linkedin: "https://linkedin.com/in/emmanuelfaniyi4/",
   };

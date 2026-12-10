@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
-import { getProjectBySlug, getProjects } from "@/lib/data/profile";
+import { getProfile, getProjectBySlug, getProjects } from "@/lib/data/profile";
+import { resolveDesign } from "@/lib/designs";
+import { StudioCaseStudyPage } from "@/components/studio/pages/case-study-page";
 import { getUserByUsername } from "@/lib/data/user";
 import { Reveal } from "@/components/ui/reveal";
 import { GithubIcon } from "@/components/icons/brand";
@@ -55,11 +57,16 @@ export default async function ProjectCaseStudy({
   const { username, slug } = await params;
   const user = await getUserByUsername(username);
   if (!user) notFound();
-  const [project, all] = await Promise.all([
+  const [project, all, profile] = await Promise.all([
     getProjectBySlug(user.id, slug),
     getProjects(user.id),
+    getProfile(user.id),
   ]);
   if (!project) notFound();
+
+  if (resolveDesign(profile?.design) === "studio") {
+    return <StudioCaseStudyPage username={username} project={project} all={all} />;
+  }
 
   const idx = all.findIndex((p) => p.slug === project.slug);
   const next = idx >= 0 && idx + 1 < all.length ? all[idx + 1] : all[0];

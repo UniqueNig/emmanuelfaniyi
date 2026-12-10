@@ -145,3 +145,30 @@ export function getCertifications(userId: string) {
     }
   )();
 }
+
+export function getFaqs(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.faq.findMany({
+        where: { userId },
+        orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+      }),
+    [`faqs:${userId}`],
+    { tags: ["faqs", `faqs:user:${userId}`], revalidate: REVALIDATE_SECONDS }
+  )();
+}
+
+export function getProcessSteps(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.processStep.findMany({
+        where: { userId },
+        orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+      }),
+    [`process-steps:${userId}`],
+    {
+      tags: ["process-steps", `process-steps:user:${userId}`],
+      revalidate: REVALIDATE_SECONDS,
+    }
+  )();
+}
