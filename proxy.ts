@@ -15,6 +15,7 @@ const NEVER_REWRITE_PREFIXES = [
   "/login",
   "/dashboard",
   "/platform",
+  "/studio",
   "/welcome",
   "/forgot-password",
   "/reset-password",
@@ -72,6 +73,17 @@ export async function proxy(request: NextRequest) {
       url.searchParams.set("from", pathname);
       return NextResponse.redirect(url);
     }
+  }
+
+  // ─── Private Studio ──────────────────────────────────────────────────
+  // OWNER-only workspace with its own sign-in page. As with /platform, the
+  // role is checked by the pages themselves (lib/workspace/owner.ts).
+  if ((pathname === "/studio" || pathname.startsWith("/studio/")) && pathname !== "/studio/sign-in" && !valid) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/studio/sign-in";
+    url.search = "";
+    if (pathname !== "/studio") url.searchParams.set("from", pathname);
+    return NextResponse.redirect(url);
   }
 
   // ─── Tenant mode: rewrite root paths to /u/<tenant>/... ───────────────

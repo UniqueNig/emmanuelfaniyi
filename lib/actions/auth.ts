@@ -34,6 +34,11 @@ export type LoginState =
   | { status: "idle" }
   | { status: "error"; message: string };
 
+/** "//evil.com" and "/\evil.com" start with a slash but lead to another site. */
+function isOwnPath(path: string): boolean {
+  return path.startsWith("/") && URL.canParse(path, "http://site.invalid") && new URL(path, "http://site.invalid").origin === "http://site.invalid";
+}
+
 export async function loginAction(
   _prev: LoginState,
   formData: FormData
@@ -73,7 +78,7 @@ export async function loginAction(
   }
 
   await logAccountEvent(session.sub, "login_success");
-  redirect(next.startsWith("/") ? next : "/admin");
+  redirect(isOwnPath(next) ? next : "/admin");
 }
 
 export async function logoutAction() {

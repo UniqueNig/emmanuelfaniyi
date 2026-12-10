@@ -53,6 +53,9 @@ model User {
   messages       ContactMessage[]
   events         AccountEvent[]
   pageViews      PageView[]
+  workspace      WorkspaceSettings?
+  documents      ClientDocument[]
+  contentDays    ContentDay[]
 }
 
 /// Anonymous portfolio analytics. One row per page load on /u/<username>/...
@@ -313,4 +316,97 @@ model ProcessStep {
   updatedAt   DateTime @updatedAt
 
   @@index([userId])
+}
+
+// ─── Private Studio (/studio, OWNER only) ─────────────────────────────
+
+model WorkspaceSettings {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @unique @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Printed on naira invoices.
+  bankName      String?
+  accountName   String?
+  accountNumber String?
+  // Printed on dollar invoices. Free text (Wise, Payoneer, SWIFT...).
+  usdDetails    String?
+
+  depositPercent    Int     @default(50)
+  invoiceDueDays    Int     @default(7)
+  proposalValidDays Int     @default(14)
+  terms             String?
+
+  // Last number used; raised atomically when a document is made.
+  proposalCount Int @default(0)
+  invoiceCount  Int @default(0)
+
+  // { linkedin, x, facebook, instagram } as "HH:MM", Lagos time.
+  postTimes  Json?
+  // Extra guidance for the caption writer.
+  voiceNotes String?
+  updatedAt  DateTime @updatedAt
+}
+
+/// A proposal or an invoice. Shapes of the Json fields: lib/workspace/types.ts.
+model ClientDocument {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // "proposal" | "invoice"
+  kind   String
+  number String
+  // proposal: draft | sent | accepted | declined. invoice: draft | sent | paid.
+  status String @default("draft")
+
+  clientName    String
+  clientCompany String?
+  clientEmail   String?
+  clientPhone   String?
+
+  title    String
+  currency String // "NGN" | "USD"
+  items    Json
+  // Proposal sections. Null on invoices.
+  body     Json?
+  notes    String?
+  terms    String?
+
+  depositPercent Int?
+  issueDate      String // YYYY-MM-DD
+  // Invoice due date, or the date a proposal is valid until.
+  dueDate        String
+  paidDate       String?
+  // The proposal an invoice was made from.
+  proposalId     String? @db.ObjectId
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, kind])
+}
+
+/// One day of social content: a topic, four captions and the media to use.
+model ContentDay {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  date     String // YYYY-MM-DD, Lagos
+  pillar   String
+  topic    String
+  captions Json
+  // Short comments to post under it, in order.
+  comments String[]
+  media    Json
+  // Platforms already posted to.
+  posted   String[]
+  // Topic of the hand-written starter post this day used, so each is used once.
+  starter  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
 }
