@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { getDisplayName } from "@/lib/data/display-name";
+import { portfolioMetadata, servicesJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { notFound } from "next/navigation";
-import { getFaqs, getProcessSteps, getProfile, getServices } from "@/lib/data/profile";
+import { getFaqs, getProcessSteps, getProfile, getProjects, getServices } from "@/lib/data/profile";
 import { resolveDesign } from "@/lib/designs";
 import { StudioServicesPage } from "@/components/studio/pages/services-page";
 import { getUserByUsername } from "@/lib/data/user";
@@ -15,11 +16,7 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
-  const name = await getDisplayName(username);
-  return {
-    title: "Services",
-    description: `Services offered by ${name}.`,
-  };
+  return portfolioMetadata(username, "services");
 }
 
 export default async function ServicesPage({
@@ -33,8 +30,13 @@ export default async function ServicesPage({
   const [services, profile] = await Promise.all([getServices(user.id), getProfile(user.id)]);
 
   if (resolveDesign(profile?.design) === "studio") {
-    const [faqs, steps] = await Promise.all([getFaqs(user.id), getProcessSteps(user.id)]);
-    return <StudioServicesPage username={username} profile={profile} services={services} faqs={faqs} steps={steps} />;
+    const [faqs, steps, projects] = await Promise.all([getFaqs(user.id), getProcessSteps(user.id), getProjects(user.id)]);
+    return (
+      <>
+        <JsonLd data={servicesJsonLd(username, profile, services)} />
+        <StudioServicesPage username={username} profile={profile} services={services} faqs={faqs} steps={steps} projects={projects} />
+      </>
+    );
   }
 
   return (

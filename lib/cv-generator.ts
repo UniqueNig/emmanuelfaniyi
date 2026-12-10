@@ -86,7 +86,7 @@ export async function generateCvBuffer(
   // visually connected to their site.
   const theme = resolveTheme(profile.accent);
   const BRAND = theme?.scale[500] ?? DEFAULT_BRAND;
-  const portfolioUrl = `${siteUrl.replace(/\/$/, "")}/u/${user.username}`;
+  const portfolioUrl = profile.mainUrl?.trim() || `${siteUrl.replace(/\/$/, "")}/u/${user.username}`;
 
   const doc = new PDFDocument({
     size: "A4",

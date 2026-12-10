@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { personJsonLd, portfolioMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   getProfile,
   getSkills,
@@ -21,6 +24,15 @@ import { CtaSection } from "@/components/sections/cta-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import { StudioHome } from "@/components/studio/studio-home";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}): Promise<Metadata> {
+  const { username } = await params;
+  return portfolioMetadata(username, "home");
+}
+
 export default async function TenantHome({
   params,
 }: {
@@ -42,17 +54,20 @@ export default async function TenantHome({
       getProcessSteps(user.id),
     ]);
     return (
-      <StudioHome
-        username={username}
-        isVerified={user.emailVerified}
-        profile={profile}
-        skills={skills}
-        services={services}
-        projects={projects}
-        experience={experience}
-        faqs={faqs}
-        steps={steps}
-      />
+      <>
+        <JsonLd data={personJsonLd(username, profile, skills)} />
+        <StudioHome
+          username={username}
+          isVerified={user.emailVerified}
+          profile={profile}
+          skills={skills}
+          services={services}
+          projects={projects}
+          experience={experience}
+          faqs={faqs}
+          steps={steps}
+        />
+      </>
     );
   }
 

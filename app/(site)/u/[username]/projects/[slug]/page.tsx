@@ -7,6 +7,7 @@ import { getProfile, getProjectBySlug, getProjects } from "@/lib/data/profile";
 import { resolveDesign } from "@/lib/designs";
 import { StudioCaseStudyPage } from "@/components/studio/pages/case-study-page";
 import { getUserByUsername } from "@/lib/data/user";
+import { portfolioUrl } from "@/lib/seo";
 import { Reveal } from "@/components/ui/reveal";
 import { GithubIcon } from "@/components/icons/brand";
 
@@ -23,9 +24,8 @@ export async function generateMetadata({
   const project = await getProjectBySlug(user.id, slug);
   if (!project) return { title: "Project not found" };
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const canonical = `${siteUrl}/u/${username}/projects/${project.slug}`;
+  const profile = await getProfile(user.id);
+  const canonical = `${portfolioUrl(username, profile)}/projects/${project.slug}`;
   const title = project.metaTitle ?? project.title;
   const description = project.metaDesc ?? project.summary;
 

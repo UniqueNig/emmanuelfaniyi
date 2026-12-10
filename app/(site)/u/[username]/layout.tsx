@@ -9,12 +9,12 @@ import { getUserByUsername } from "@/lib/data/user";
 import { getProfile, getServices } from "@/lib/data/profile";
 import { resolveTheme, themeCssVars } from "@/lib/themes";
 import { resolveDesign } from "@/lib/designs";
+import { areaList } from "@/lib/places";
+import { isBuilder } from "@/lib/studio";
 import { StudioNavbar } from "@/components/studio/navbar";
 import { StudioFooter } from "@/components/studio/footer";
 import { MotionRoot } from "@/components/studio/motion-root";
 import { studioDisplay, studioSignature } from "@/components/studio/fonts";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 /**
  * Per-user metadata. Overrides the root layout's defaults so the browser tab,
@@ -34,46 +34,16 @@ export async function generateMetadata({
   const profile = await getProfile(user.id);
 
   const displayName = profile?.name?.trim() || `@${username}`;
-  const title = profile?.title?.trim()
-    ? `${displayName} — ${profile.title}`
-    : displayName;
-  // Lead with "Name — Title." so search snippets and link previews say who
-  // this is and what they do, then the owner's own one-liner.
-  const summary =
-    profile?.tagline?.trim() ||
-    profile?.bio?.trim().slice(0, 120) ||
-    `Portfolio: projects, services, and contact.`;
-  const description = `${title}. ${summary}`;
-  const url = `${siteUrl}/u/${username}`;
 
   return {
-    // `absolute` (not `default`) so the root layout's "%s — Folonest" template
-    // is NOT appended: a `default` title still picks up the parent template.
-    // `template` is used when a child page (e.g. a project case study) sets
-    // its own title, so a project tab reads "My Project — Jane Doe".
-    title: {
-      absolute: title,
-      template: `%s — ${displayName}`,
-    },
-    description,
-    alternates: { canonical: url },
-    keywords: [displayName, profile?.title ?? "", "Portfolio"]
+    // Title, description, canonical URL and link preview come from each page
+    // (lib/seo.ts). Never set a canonical here: pages without their own would
+    // inherit it and tell search engines they are copies of the home page.
+    title: { absolute: displayName, template: `%s — ${displayName}` },
+    keywords: [displayName, profile?.title ?? "", "Portfolio", ...(profile?.serviceAreas ?? [])]
       .filter(Boolean) as string[],
     authors: [{ name: displayName }],
     creator: displayName,
-    openGraph: {
-      type: "profile",
-      locale: "en_US",
-      url,
-      siteName: displayName,
-      title,
-      description,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
     robots: { index: true, follow: true },
   };
 }
@@ -108,6 +78,7 @@ export default async function TenantLayout({
 
   if (resolveDesign(profile?.design) === "studio") {
     const services = await getServices(user.id);
+    const areas = areaList(profile?.serviceAreas);
     const studioSocials = [
       { label: "GitHub", href: profile?.github },
       { label: "LinkedIn", href: profile?.linkedin },
@@ -147,6 +118,7 @@ export default async function TenantLayout({
             email={profile?.email}
             phone={profile?.phone}
             location={profile?.location}
+            local={areas ? `${isBuilder(profile?.title) ? "Web developer" : profile?.title} in ${areas}` : null}
             services={services.map((s) => ({ title: s.title }))}
             socials={studioSocials}
           />

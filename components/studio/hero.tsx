@@ -29,6 +29,7 @@ export function StudioHero({ profile, username, projects, consoleLines }: Props)
   const title = profile?.title?.trim() || "Developer";
   const tagline = profile?.tagline?.trim() || "Building digital products with intention.";
   const place = profile?.location?.trim();
+  const areas = (profile?.serviceAreas ?? []).join(", ");
   const [lead, accent] = splitAccent(tagline);
 
   const cvHref = profile?.resumeUrl
@@ -101,7 +102,7 @@ export function StudioHero({ profile, username, projects, consoleLines }: Props)
                 {title.toLowerCase()}
                 {place ? ` based in ${place.split(",")[0]}, ${place.split(",").at(-1)?.trim()}` : ""}.
                 {isBuilder(title)
-                  ? " I design, build and ship complete web products, from the database to the last pixel."
+                  ? ` I design, build and ship complete web products${areas ? ` for clients in ${areas} and beyond` : ", from the database to the last pixel"}.`
                   : " Have a look around, then let's talk about your project."}
               </p>
             </div>

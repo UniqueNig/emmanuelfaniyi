@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { Faq, ProcessStep, Profile, Service } from "@prisma/client";
+import type { Faq, ProcessStep, Profile, Project, Service } from "@prisma/client";
 import { tenantHref } from "@/lib/tenants";
 import { PageHero } from "../page-hero";
+import { AreasSection } from "../areas-section";
 import { ServicesBand } from "../services-band";
 import { FaqSection, ProcessSection } from "../faq-process";
 import { btnPrimary, btnSecondary } from "../primitives";
@@ -13,9 +14,10 @@ type Props = {
   services: Service[];
   faqs: Faq[];
   steps: ProcessStep[];
+  projects: Project[];
 };
 
-export function StudioServicesPage({ username, profile, services, faqs, steps }: Props) {
+export function StudioServicesPage({ username, profile, services, faqs, steps, projects }: Props) {
   const priced = services.some((s) => s.priceFrom || s.priceFromUsd);
   let n = 0;
 
@@ -45,6 +47,7 @@ export function StudioServicesPage({ username, profile, services, faqs, steps }:
 
       <ServicesBand services={services} profile={profile} index={0} heading={false} />
       <ProcessSection steps={steps} index={steps.length ? ++n : 0} />
+      <AreasSection username={username} profile={profile} projects={projects} index={profile?.serviceAreas.length ? ++n : 0} />
       <FaqSection
         faqs={faqs}
         index={faqs.length ? ++n : 0}

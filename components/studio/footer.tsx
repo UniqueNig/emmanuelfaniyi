@@ -12,12 +12,14 @@ type Props = {
   email?: string | null;
   phone?: string | null;
   location?: string | null;
+  /** One line on what they do and where, e.g. "Web developer in Lagos & Abeokuta". */
+  local?: string | null;
   services: { title: string }[];
   socials: { label: string; href: string | null | undefined }[];
 };
 
 /** Dark closing band: big call to action, email, live status, link columns. */
-export function StudioFooter({ username, brand, name, email, phone, location, services, socials }: Props) {
+export function StudioFooter({ username, brand, name, email, phone, location, local, services, socials }: Props) {
   const year = new Date().getFullYear();
   const tz = zoneFor(location);
   const wa = phone ? whatsappLink(phone, portfolioWhatsappMessage(name)) : null;
@@ -127,6 +129,7 @@ export function StudioFooter({ username, brand, name, email, phone, location, se
         <div className="mt-14 flex flex-col gap-3 rounded-full border border-band-border bg-band-2/60 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-band-muted sm:flex-row sm:items-center sm:justify-between">
           <span>
             © {year} {name}
+            {local && ` · ${local}`}
           </span>
           <span className="hidden sm:inline">
             {brand}

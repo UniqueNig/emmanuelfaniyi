@@ -41,6 +41,7 @@
     "react-hook-form": "^7.76.0",
     "react-international-phone": "^4.8.0",
     "resend": "^6.12.3",
+    "sharp": "^0.34.5",
     "tailwind-merge": "^3.6.0",
     "urql": "^5.0.2",
     "zod": "^4.4.3"

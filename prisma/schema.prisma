@@ -106,6 +106,12 @@ model Profile {
   // the contact page with tel: + WhatsApp links when set.
   phone     String?
   location  String?
+  // Cities the owner takes work in (e.g. ["Lagos", "Abeokuta"]). Used in page
+  // titles, descriptions and structured data for local searches. See lib/seo.ts.
+  serviceAreas String[]
+  // Main public address (e.g. "https://emmanuelfaniyi.vercel.app") when the same
+  // portfolio is also served elsewhere. Search engines are pointed here.
+  mainUrl   String?
   avatarUrl String?
   resumeUrl String?
   // Theme preset key (e.g. "indigo", "emerald"). Null = default brand.

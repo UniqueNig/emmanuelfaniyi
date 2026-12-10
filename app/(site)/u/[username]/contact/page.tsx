@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getDisplayName } from "@/lib/data/display-name";
+import { portfolioMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Mail, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon, TwitterIcon } from "@/components/icons/brand";
@@ -18,11 +18,7 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
-  const name = await getDisplayName(username);
-  return {
-    title: "Contact",
-    description: `Get in touch with ${name}.`,
-  };
+  return portfolioMetadata(username, "contact");
 }
 
 export default async function ContactPage({

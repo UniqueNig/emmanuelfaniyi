@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getDisplayName } from "@/lib/data/display-name";
+import { portfolioMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getProfile, getProjects } from "@/lib/data/profile";
 import { resolveDesign } from "@/lib/designs";
@@ -15,11 +15,7 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
-  const name = await getDisplayName(username);
-  return {
-    title: "Projects",
-    description: `Selected projects by ${name}.`,
-  };
+  return portfolioMetadata(username, "projects");
 }
 
 export default async function ProjectsPage({

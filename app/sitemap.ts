@@ -45,10 +45,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       username: true,
       suspendedAt: true,
       deletedAt: true,
+      profile: { select: { mainUrl: true } },
       projects: { where: { published: true }, select: { slug: true } },
     },
   });
-  const users = allUsers.filter((u) => !u.suspendedAt && !u.deletedAt);
+  // Portfolios whose main address is another site are listed in that site's sitemap.
+  const users = allUsers.filter(
+    (u) => !u.suspendedAt && !u.deletedAt && (!u.profile?.mainUrl || u.profile.mainUrl.startsWith(siteUrl))
+  );
 
   const marketing: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },

@@ -5,12 +5,11 @@ import type { Profile, Skill } from "@prisma/client";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { SkillBadge } from "@/components/ui/skill-badge";
 import { tenantHref } from "@/lib/tenants";
+import { portfolioUrl } from "@/lib/seo";
 import { initials, isBuilder, shortLocation } from "@/lib/studio";
 import { Eyebrow, SectionTitle } from "./primitives";
 import { IdBadge } from "./id-badge";
 import { CountUp } from "./count-up";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 type Props = {
   profile: Profile | null;
@@ -26,8 +25,8 @@ type Props = {
 export async function badgeProps(profile: Profile | null, username: string, since: number | null) {
   const name = profile?.name?.trim() || username;
   const title = profile?.title?.trim() || "Developer";
-  const portfolioUrl = new URL(tenantHref(username, ""), siteUrl).toString();
-  const qrSvg = await QRCode.toString(portfolioUrl, {
+  const address = portfolioUrl(username, profile);
+  const qrSvg = await QRCode.toString(address, {
     type: "svg",
     margin: 0,
     errorCorrectionLevel: "M",
@@ -46,7 +45,7 @@ export async function badgeProps(profile: Profile | null, username: string, sinc
     avatarUrl: profile?.avatarUrl,
     rows,
     qrSvg,
-    qrCaption: `Scan for ${portfolioUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}`,
+    qrCaption: `Scan for ${address.replace(/^https?:\/\//, "").replace(/\/$/, "")}`,
   };
 }
 
