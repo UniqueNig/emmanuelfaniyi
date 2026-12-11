@@ -61,6 +61,17 @@ export const mediaSchema = z.object({
     .array(z.object({ label: z.string().trim().min(1), before: z.number().int().min(0).max(100), after: z.number().int().min(0).max(100) }))
     .max(4)
     .optional(),
+  /**
+   * Finished pictures made outside the Studio, one per size, on Cloudinary. Shown in place of the drawn
+   * graphic, for pictures that can't live in this public repo (like someone else's screenshot).
+   */
+  images: z
+    .object({
+      portrait: z.string().url().optional(),
+      square: z.string().url().optional(),
+      wide: z.string().url().optional(),
+    })
+    .optional(),
   /** Video only: what to show and what to say, shot by shot. */
   shots: z.array(z.object({ show: z.string().trim(), say: z.string().trim() })).max(8).default([]),
 });
