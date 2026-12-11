@@ -32,7 +32,7 @@ export function ProcessStepper({ steps }: { steps: Step[] }) {
       onBlurCapture={() => setPaused(false)}
     >
       {/* Track */}
-      <div className="relative" role="tablist" aria-label="Project steps">
+      <div className="relative">
         <div className="absolute left-0 right-0 top-[15px] hidden h-0.5 bg-[color:var(--border)] sm:block" />
         <motion.div
           className="absolute left-0 top-[15px] hidden h-0.5 bg-brand-500 sm:block"
@@ -41,12 +41,12 @@ export function ProcessStepper({ steps }: { steps: Step[] }) {
         />
         {/* Phones: equal columns so every step fits; only scrolls if there are too
             many. The padding gives the active step's ping room inside the scroller. */}
-        <ol className="relative -my-4 flex overflow-x-auto py-4 no-scrollbar sm:my-0 sm:justify-between sm:gap-2 sm:overflow-visible sm:py-0">
+        <ol role="tablist" aria-label="Project steps" className="relative -my-4 flex overflow-x-auto py-4 no-scrollbar sm:my-0 sm:justify-between sm:gap-2 sm:overflow-visible sm:py-0">
           {steps.map((s, i) => {
             const on = i === active;
             const past = i < active;
             return (
-              <li key={s.id} className="flex min-w-13 flex-1 flex-col items-center sm:min-w-0 sm:first:items-start sm:last:items-end">
+              <li key={s.id} role="presentation" className="flex min-w-13 flex-1 flex-col items-center sm:min-w-0 sm:first:items-start sm:last:items-end">
                 <button
                   type="button"
                   role="tab"

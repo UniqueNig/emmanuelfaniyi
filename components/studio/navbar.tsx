@@ -129,8 +129,10 @@ export function StudioNavbar({
           }}
         >
           {/* Logo: monogram tile + signature */}
-          <Link href={homeHref} aria-label={`${name}, home`} className="group flex items-center gap-3 rounded-xl pr-1">
+          <Link href={homeHref} className="group flex items-center gap-3 rounded-xl pr-1">
+            <span className="sr-only">{name}, home</span>
             <span
+              aria-hidden
               className={cn(
                 "flex size-11 items-center justify-center rounded-[0.85rem] bg-brand-500 font-display text-[17px] font-extrabold italic tracking-[-0.04em] text-ink-950 group-hover:-rotate-6",
                 keycap

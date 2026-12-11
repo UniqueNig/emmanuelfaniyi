@@ -83,7 +83,7 @@ export function StudioCaseStudyPage({ username, project, all }: { username: stri
                   <span>· {project.year}</span>
                 </p>
               </HeroIn>
-              <HeroIn delay={0.1}>
+              <HeroIn delay={0.1} solid>
                 <h1 className="mt-5 text-[2.7rem] font-extrabold leading-[0.95] sm:text-6xl lg:text-7xl">{project.title}</h1>
               </HeroIn>
               <HeroIn delay={0.16}>

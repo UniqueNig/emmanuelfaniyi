@@ -44,8 +44,8 @@ export function StudioHero({ profile, username, projects, consoleLines }: Props)
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-dots [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,#000,transparent)]" />
         <div
-          className="absolute -right-40 -top-40 size-[640px] rounded-full opacity-60 blur-3xl"
-          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--color-brand-500) 35%, transparent), transparent 65%)" }}
+          className="absolute -right-40 -top-40 size-[640px] rounded-full opacity-60"
+          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--color-brand-500) 35%, transparent), color-mix(in oklab, var(--color-brand-500) 12%, transparent) 38%, transparent 70%)" }}
         />
       </div>
 
@@ -71,7 +71,7 @@ export function StudioHero({ profile, username, projects, consoleLines }: Props)
             </div>
           </HeroIn>
 
-          <HeroIn delay={0.08}>
+          <HeroIn delay={0.08} solid>
             <h1 className="mt-7 text-[2.6rem] font-extrabold leading-[0.98] sm:text-6xl lg:text-[4.4rem]">
               <span className="sr-only">
                 {name}, {title}.{" "}
@@ -102,7 +102,7 @@ export function StudioHero({ profile, username, projects, consoleLines }: Props)
                 {title.toLowerCase()}
                 {place ? ` based in ${place.split(",")[0]}, ${place.split(",").at(-1)?.trim()}` : ""}.
                 {isBuilder(title)
-                  ? ` I design, build and ship complete web products${areas ? ` for clients in ${areas} and beyond` : ", from the database to the last pixel"}.`
+                  ? ` I design, build and ship complete web products${areas ? ` for clients in ${areas} and beyond` : ", from the database to the last pixel"}. I'm also open to full-time and contract roles.`
                   : " Have a look around, then let's talk about your project."}
               </p>
             </div>

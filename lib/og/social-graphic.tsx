@@ -109,7 +109,8 @@ export async function socialGraphic({ profile, media, projectImage, size, photo 
   );
 
   const picture = !isPhoto && projectImage;
-  const busy = points.length > 0 || picture || pair;
+  const scores = media.scores ?? [];
+  const busy = points.length > 0 || picture || pair || scores.length > 0;
   const n = headline.length;
   const titleSize = isPhoto ? (n > 40 ? 52 : 60) : busy ? (n > 40 ? 60 : 68) : n > 70 ? 70 : n > 40 ? 80 : 92;
   const title = <div style={{ display: "flex", fontSize: titleSize, fontWeight: 600, lineHeight: 1.22, letterSpacing: -titleSize * 0.012, textWrap: "balance" }}>{headline}</div>;
@@ -176,7 +177,44 @@ export async function socialGraphic({ profile, media, projectImage, size, photo 
       {shot(pair[1], "After", newW, { right: 0, bottom: 0 }, true)}
     </div>
   );
-  const visual = compare || frame;
+  // PageSpeed-style rings: the new score inside, the old one underneath.
+  const ringD = wide ? 150 : square ? 168 : 220;
+  const ring = (score: number) => {
+    const r = ringD / 2 - 9;
+    const length = 2 * Math.PI * r;
+    const colour = score >= 90 ? "#0cce6b" : score >= 50 ? "#ffa400" : "#ff4e42";
+    return (
+      <div style={{ display: "flex", position: "relative", width: ringD, height: ringD, alignItems: "center", justifyContent: "center" }}>
+        <svg width={ringD} height={ringD} viewBox={`0 0 ${ringD} ${ringD}`} style={{ position: "absolute", left: 0, top: 0 }}>
+          <circle cx={ringD / 2} cy={ringD / 2} r={r} fill="#020807" fillOpacity={0.6} stroke="rgba(255,255,255,0.14)" strokeWidth={12} />
+          <circle
+            cx={ringD / 2}
+            cy={ringD / 2}
+            r={r}
+            fill="none"
+            stroke={colour}
+            strokeWidth={12}
+            strokeLinecap="round"
+            strokeDasharray={`${(length * score) / 100} ${length}`}
+            transform={`rotate(-90 ${ringD / 2} ${ringD / 2})`}
+          />
+        </svg>
+        <div style={{ display: "flex", fontSize: ringD * 0.34, fontWeight: 600, color: colour, letterSpacing: -1 }}>{score}</div>
+      </div>
+    );
+  };
+  const scoreGrid = scores.length > 0 && (
+    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", rowGap: wide ? 26 : 40, width: wide ? 560 : square ? "100%" : 760, alignSelf: wide ? "center" : "center" }}>
+      {scores.map((s, i) => (
+        <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: wide || !square ? "48%" : "24%" }}>
+          {ring(s.after)}
+          <div style={{ display: "flex", fontSize: wide ? 28 : square ? 26 : 34, fontWeight: 600, textAlign: "center" }}>{s.label}</div>
+          <div style={{ display: "flex", fontSize: wide ? 24 : square ? 22 : 28, opacity: 0.75 }}>{s.before === s.after ? "Kept" : `Was ${s.before}`}</div>
+        </div>
+      ))}
+    </div>
+  );
+  const visual = compare || frame || scoreGrid;
 
   const play = media.type === "video" && (
     <div style={{ display: "flex", width: 132, height: 132, borderRadius: 132, background: "#ffffff", alignItems: "center", justifyContent: "center" }}>

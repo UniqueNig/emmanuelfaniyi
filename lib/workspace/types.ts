@@ -56,6 +56,11 @@ export const mediaSchema = z.object({
   projectSlug: z.string().trim().nullish(),
   /** Shows assets/posts/<name>-before.jpg and -after.jpg on the graphic. */
   beforeAfter: z.string().regex(/^[a-z0-9-]+$/).nullish(),
+  /** Scores out of 100 before and after a change, drawn as rings like a PageSpeed report. */
+  scores: z
+    .array(z.object({ label: z.string().trim().min(1), before: z.number().int().min(0).max(100), after: z.number().int().min(0).max(100) }))
+    .max(4)
+    .optional(),
   /** Video only: what to show and what to say, shot by shot. */
   shots: z.array(z.object({ show: z.string().trim(), say: z.string().trim() })).max(8).default([]),
 });

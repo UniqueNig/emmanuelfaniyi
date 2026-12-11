@@ -36,8 +36,8 @@ export function PageHero({
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-dots [mask-image:radial-gradient(ellipse_70%_70%_at_30%_20%,#000,transparent)]" />
         <div
-          className="absolute -right-48 -top-48 size-[620px] rounded-full opacity-50 blur-3xl"
-          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--color-brand-500) 35%, transparent), transparent 65%)" }}
+          className="absolute -right-48 -top-48 size-[620px] rounded-full opacity-50"
+          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--color-brand-500) 35%, transparent), color-mix(in oklab, var(--color-brand-500) 12%, transparent) 38%, transparent 70%)" }}
         />
       </div>
 
@@ -52,7 +52,7 @@ export function PageHero({
           <HeroIn>
             <Eyebrow badge={badge}>{label}</Eyebrow>
           </HeroIn>
-          <HeroIn delay={0.08}>
+          <HeroIn delay={0.08} solid>
             <h1
               className={cn(
                 "mt-6 text-[2.9rem] font-extrabold leading-[0.95]",

@@ -18,6 +18,11 @@ export type QuoteService = {
   features: string[];
 };
 
+const waClass =
+  "inline-flex items-center justify-center gap-2 rounded-full bg-brand-500 px-4 py-3 text-sm font-semibold text-ink-950 transition-opacity";
+const mailClass =
+  "inline-flex items-center justify-center gap-2 rounded-full border border-band-border px-4 py-3 text-sm font-semibold text-band-fg transition-colors hover:border-brand-500/60 disabled:hover:border-band-border";
+
 /** "₦250,000" -> { symbol: "₦", amount: 250000 }; null when it isn't a plain price. */
 function parsePrice(p: string | null): { symbol: string; amount: number } | null {
   const m = p?.trim().match(/^([^\d\s]+)\s?([\d,]+(?:\.\d+)?)\s*$/);
@@ -180,34 +185,32 @@ export function ServicesQuote({
         )}
 
         <div className="mt-5 flex flex-col gap-2">
-          {wa && (
-            <a
-              href={chosen.length ? wa : undefined}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-disabled={chosen.length === 0}
-              className={cn(
-                "inline-flex items-center justify-center gap-2 rounded-full bg-brand-500 px-4 py-3 text-sm font-semibold text-ink-950 transition-opacity",
-                chosen.length === 0 && "pointer-events-none opacity-40"
-              )}
-            >
-              <WhatsappIcon size={15} />
-              Send on WhatsApp
-            </a>
-          )}
-          {mail && (
-            <a
-              href={chosen.length ? mail : undefined}
-              aria-disabled={chosen.length === 0}
-              className={cn(
-                "inline-flex items-center justify-center gap-2 rounded-full border border-band-border px-4 py-3 text-sm font-semibold text-band-fg transition-colors hover:border-brand-500/60",
-                chosen.length === 0 && "pointer-events-none opacity-40"
-              )}
-            >
-              <Mail size={15} />
-              Send by email
-            </a>
-          )}
+          {/* Real links only once something is picked; until then, disabled
+              buttons, so search engines never meet a link with no address. */}
+          {wa &&
+            (chosen.length ? (
+              <a href={wa} target="_blank" rel="noreferrer noopener" className={waClass}>
+                <WhatsappIcon size={15} />
+                Send on WhatsApp
+              </a>
+            ) : (
+              <button type="button" disabled className={cn(waClass, "opacity-40")}>
+                <WhatsappIcon size={15} />
+                Send on WhatsApp
+              </button>
+            ))}
+          {mail &&
+            (chosen.length ? (
+              <a href={mail} className={mailClass}>
+                <Mail size={15} />
+                Send by email
+              </a>
+            ) : (
+              <button type="button" disabled className={cn(mailClass, "opacity-40")}>
+                <Mail size={15} />
+                Send by email
+              </button>
+            ))}
         </div>
         <p className="mt-3 text-center text-[11px] text-band-muted">I&apos;ll reply with a quote for your project.</p>
       </aside>

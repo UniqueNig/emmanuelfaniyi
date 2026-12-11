@@ -3,12 +3,18 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Loader2, Send } from "lucide-react";
-import { PhoneInput } from "react-international-phone";
+import { defaultCountries, parseCountry, PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import { cn } from "@/lib/cn";
 import { submitContact, type ContactState } from "@/lib/actions/contact";
 
 const initialState: ContactState = { status: "idle" };
+
+// The country picker puts every country and its flag on the page (about 900
+// elements), which slows the first load. Start with Nigeria only and load the
+// full list as soon as someone touches or tabs into the phone field, before the
+// picker can open.
+const NIGERIA_ONLY = defaultCountries.filter((c) => parseCountry(c).iso2 === "ng");
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -43,6 +49,8 @@ type Props = { compact?: boolean; targetUsername: string };
 export function ContactForm({ compact = false, targetUsername }: Props) {
   const [state, formAction] = useActionState(submitContact, initialState);
   const [phone, setPhone] = useState("");
+  const [allCountries, setAllCountries] = useState(false);
+  const loadCountries = () => setAllCountries(true);
   const fe = state.status === "error" ? state.fieldErrors : undefined;
 
   if (state.status === "success") {
@@ -94,15 +102,18 @@ export function ContactForm({ compact = false, targetUsername }: Props) {
           <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-[color:var(--muted)]">
             Phone
           </label>
-          <PhoneInput
-            defaultCountry="ng"
-            value={phone}
-            onChange={(p) => setPhone(p)}
-            inputProps={{
-              id: "phone",
-              autoComplete: "tel",
-            }}
-          />
+          <div onPointerDownCapture={loadCountries} onFocusCapture={loadCountries}>
+            <PhoneInput
+              defaultCountry="ng"
+              countries={allCountries ? defaultCountries : NIGERIA_ONLY}
+              value={phone}
+              onChange={(p) => setPhone(p)}
+              inputProps={{
+                id: "phone",
+                autoComplete: "tel",
+              }}
+            />
+          </div>
           <input type="hidden" name="phone" value={phone} />
           <FieldError messages={fe?.phone} />
         </div>

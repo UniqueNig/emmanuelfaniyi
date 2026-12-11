@@ -64,6 +64,24 @@ const writtenSchema = z.object({
   ),
 });
 
+/**
+ * The owner's best post so far (11 December 2026, close to 5,000 views and 90
+ * likes on LinkedIn in its first day). Its shape is the one to copy.
+ */
+const BEST_POST = `I build websites for other people. This week, I worked on my own.
+
+It started when I opened Eric Boluwatife's website. Eric is a web designer and developer in Lagos. I loved everything I was seeing, the look, the feel, all of it.
+
+Then I opened mine.
+
+Mine was not bad. It had my name, my photo and my projects. But think of a business owner who lands there and wants to hire me. How much will it cost? How long will it take? What happens after I pay? They would have to message me and ask.
+
+So I gave it a new look. Now you can see my starting prices, how long each job takes, and how I work from the first chat to the day we launch.
+
+Eric, thank you. You didn't know you were teaching somebody.
+
+Whose work has made you go back and do yours better? Tag them. They may not know.`;
+
 /** Whole posts teach the voice far better than rules do, above all to the smaller models. */
 const EXAMPLES = [3, 4, 1]
   .map((i) => STARTER_WEEK[i])
@@ -98,6 +116,12 @@ How ${first} writes:
 - ${first} tells stories. Open with a person, a moment or a small problem the reader can see, let something happen, then say what it teaches in one or two plain lines.
 - Very simple English that a trader, a student and a bank manager would all enjoy. Short sentences. Common words. A little Nigerian flavour is welcome, like "small small" or "he is not picking his calls". No big grammar, no technical words unless a daily-life picture explains them.
 - Write the way people talk. Vary how posts open and end. Be funny when it fits.
+- Simple and straight to the point, like ${first}'s best post below. Say what happened in the first short line. One idea per short paragraph of one to three sentences. Say the problem the way a customer would feel it. Say plainly what changed. When the true story has a real person in it, give them credit and thank them by name near the end. Close with one easy question people can answer in a few words.
+
+${first}'s best post so far, on LinkedIn. Copy its shape, not its subject, and never mention the people in it:
+"""
+${BEST_POST}
+"""
 
 Posts in ${first}'s style. Copy this way of telling a story, not the subjects or the sentences:
 ${EXAMPLES}
