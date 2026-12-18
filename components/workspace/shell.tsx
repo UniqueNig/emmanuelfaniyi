@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, CalendarDays, FileText, Globe, LogOut, ReceiptText, Settings, Sun, Users } from "lucide-react";
+import { ArrowUpRight, CalendarDays, FileText, Globe, LayoutTemplate, LogOut, ReceiptText, Settings, Sun, Users } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { logoutAction } from "@/lib/actions/auth";
 import { cn } from "@/lib/cn";
@@ -16,6 +16,7 @@ const NAV = [
   { href: "/studio/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/studio/proposals", label: "Proposals", icon: FileText },
   { href: "/studio/invoices", label: "Invoices", icon: ReceiptText },
+  { href: "/studio/samples", label: "Samples", icon: LayoutTemplate },
   { href: "/studio/settings", label: "Settings", icon: Settings },
 ];
 
@@ -85,7 +86,7 @@ export function StudioShell({ name, siteUrl, children }: { name: string; siteUrl
         <main className="mx-auto max-w-6xl px-5 pb-32 pt-8 sm:px-8 lg:pb-16 lg:pt-12">{children}</main>
       </div>
 
-      <nav aria-label="Studio" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Studio" className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         {NAV.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}

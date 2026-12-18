@@ -22,11 +22,6 @@ const nextConfig: NextConfig = {
       pages.map((p) => ({ ...p, has: [{ type: "host" as const, value: host }], permanent: true }))
     );
   },
-  // Client concept pages live in public/samples/<name>/index.html; serve them
-  // at the clean address /samples/<name>.
-  async rewrites() {
-    return [{ source: "/samples/:name", destination: "/samples/:name/index.html" }];
-  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },

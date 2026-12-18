@@ -51,6 +51,7 @@ const TONES: Record<string, string> = {
   sent: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
   accepted: "bg-brand-500/20 text-accent-ink",
   paid: "bg-brand-500/20 text-accent-ink",
+  published: "bg-brand-500/20 text-accent-ink",
   declined: "bg-border/70 text-muted",
   overdue: "bg-red-500/15 text-red-700 dark:text-red-300",
 };

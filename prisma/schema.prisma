@@ -56,6 +56,7 @@ model User {
   workspace      WorkspaceSettings?
   documents      ClientDocument[]
   contentDays    ContentDay[]
+  samples        ClientSample[]
 }
 
 /// Anonymous portfolio analytics. One row per page load on /u/<username>/...
@@ -409,4 +410,33 @@ model ContentDay {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, date])
+}
+
+// ─── Client samples ───────────────────────────────────────────────────────
+
+// A concept homepage built from a prospect's public website, served at
+// /samples/<slug>. Slugs are unique across the site (checked in code).
+model ClientSample {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  slug         String
+  name         String
+  // restaurant | clinic | salon | shop | business
+  businessType String
+  sourceUrl    String
+  // draft | published
+  status       String @default("draft")
+  // Everything the page shows (SampleContent in lib/workspace/samples/types.ts).
+  content      Json
+  // Public facts read from their site, kept for rebuilding the copy.
+  facts        Json
+  views        Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([slug])
 }
