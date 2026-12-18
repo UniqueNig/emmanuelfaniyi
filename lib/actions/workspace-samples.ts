@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { ownerAction } from "@/lib/workspace/owner";
-import { buildContent, guessType, slugFrom } from "@/lib/workspace/samples/build";
+import { buildContent, factsFromDetails, guessType, slugFrom } from "@/lib/workspace/samples/build";
 import { readSite, SiteReadError } from "@/lib/workspace/samples/extract";
 import { createSample, deleteSample, findSample, isSlugFree, SLUG_RE, uniqueSlug, updateSample } from "@/lib/workspace/samples/store";
-import { BUSINESS_TYPES, sampleContentSchema } from "@/lib/workspace/samples/types";
+import { BUSINESS_TYPES, detailsSchema, sampleContentSchema } from "@/lib/workspace/samples/types";
 import type { ActionResult } from "@/lib/workspace/types";
 
 const refresh = () => revalidatePath("/studio/samples", "layout");
@@ -32,6 +32,26 @@ export async function buildSample(raw: z.input<typeof buildSchema>): Promise<Act
     const content = await buildContent(facts, type);
     const slug = await uniqueSlug(slugFrom(facts.name));
     const row = await createSample(userId, { slug, businessType: type, sourceUrl: facts.finalUrl, content, facts });
+    refresh();
+    return { ok: true, data: { id: row.id } };
+  });
+}
+
+/** For a business without a website: builds a draft from the details you know. */
+export async function buildSampleFromDetails(raw: z.input<typeof detailsSchema>): Promise<ActionResult<{ id: string }>> {
+  return ownerAction(async (userId) => {
+    const input = detailsSchema.safeParse(raw);
+    if (!input.success) return { ok: false, message: input.error.issues[0]?.message ?? "Check the form." };
+    const facts = factsFromDetails(input.data);
+    const content = await buildContent(facts, input.data.businessType);
+    const slug = await uniqueSlug(slugFrom(facts.name));
+    const row = await createSample(userId, {
+      slug,
+      businessType: input.data.businessType,
+      sourceUrl: facts.url,
+      content,
+      facts,
+    });
     refresh();
     return { ok: true, data: { id: row.id } };
   });

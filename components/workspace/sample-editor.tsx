@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, ExternalLink, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { MultiImageUpload } from "@/components/admin/upload";
 import { useToast } from "@/components/admin/ui/toast";
 import { btn, Card, CardTitle, field, Labeled, StatusPill } from "@/components/workspace/ui";
 import { removeSample, rewriteSample, saveSample, setSampleStatus } from "@/lib/actions/workspace-samples";
@@ -30,8 +31,12 @@ type Props = {
   sourceUrl: string;
   siteUrl: string;
   securityIssue: string;
+  /** Built from typed-in details because the business has no website yet. */
+  noWebsite: boolean;
   content: SampleContent;
 };
+
+const isUpload = (src: string) => /res\.cloudinary\.com/i.test(src);
 
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
@@ -81,15 +86,23 @@ export function SampleEditor(props: Props) {
   const publicUrl = `${props.siteUrl.replace(/\/$/, "")}/samples/${props.slug}`;
 
   const pitch = useMemo(() => {
-    const parts = [
-      `Hello ${c.name} team, I made a sample homepage for you to look at:`,
-      publicUrl,
-      "It uses your own brand, photos and details, and works alongside what you already use.",
+    const parts = props.noWebsite
+      ? [
+          `Hello ${c.name} team, I noticed you don't have a website yet, so I made a sample of what yours could look like:`,
+          publicUrl,
+          "Customers can see what you offer, find you, and message you on WhatsApp in one tap. It's free to look at, with no obligation.",
+        ]
+      : [
+          `Hello ${c.name} team, I made a sample homepage for you to look at:`,
+          publicUrl,
+          "It uses your own brand, photos and details, and works alongside what you already use.",
+        ];
+    parts.push(
       props.securityIssue ? `One more thing I noticed: ${props.securityIssue} It's a quick fix, and I can sort it out for you.` : "",
       "Let me know what you think. I'm happy to adjust anything.",
-    ];
+    );
     return parts.filter(Boolean).join("\n\n");
-  }, [c.name, publicUrl, props.securityIssue]);
+  }, [c.name, publicUrl, props.securityIssue, props.noWebsite]);
 
   const run = (task: () => Promise<{ ok: boolean; message?: string }>, done: string, after?: () => void) =>
     start(async () => {
@@ -196,7 +209,13 @@ export function SampleEditor(props: Props) {
             </Labeled>
           </div>
           <p className="text-xs text-muted">
-            Built from <a className="underline" href={props.sourceUrl} target="_blank" rel="noreferrer">{props.sourceUrl}</a>
+            {props.noWebsite ? (
+              "Built from details you entered. They don't have a website yet."
+            ) : (
+              <>
+                Built from <a className="underline" href={props.sourceUrl} target="_blank" rel="noreferrer">{props.sourceUrl}</a>
+              </>
+            )}
           </p>
         </Card>
 
@@ -243,6 +262,11 @@ export function SampleEditor(props: Props) {
               </Labeled>
             ))}
           </div>
+          <MultiImageUpload
+            label="Your uploaded photos"
+            value={c.images.filter(isUpload)}
+            onChange={(uploads) => set("images", [...c.images.filter((src) => !isUpload(src)), ...uploads].slice(0, 24))}
+          />
           <ImagePicker label="Main photo" images={c.images} value={c.heroImage} onChange={(v) => set("heroImage", v)} />
           <ImagePicker label="Logo" images={c.logo && !c.images.includes(c.logo) ? [c.logo, ...c.images] : c.images} value={c.logo} onChange={(v) => set("logo", v)} />
         </Card>

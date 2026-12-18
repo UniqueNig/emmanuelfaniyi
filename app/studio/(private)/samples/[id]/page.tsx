@@ -27,6 +27,7 @@ export default async function SamplePage({ params }: { params: Promise<{ id: str
         sourceUrl={sample.sourceUrl}
         siteUrl={portfolioUrl(session.username, profile)}
         securityIssue={sample.facts?.securityIssue ?? ""}
+        noWebsite={sample.facts?.source === "details"}
         content={sample.content}
       />
     </>

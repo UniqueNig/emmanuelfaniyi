@@ -1,7 +1,46 @@
 import "server-only";
 import { z } from "zod";
 import { hasGemini, writeJson } from "@/lib/workspace/gemini";
-import { PLANNER_FOR, type BusinessType, type SampleContent, type SiteFacts } from "./types";
+import { PLANNER_FOR, type BusinessType, type SampleContent, type SampleDetails, type SiteFacts } from "./types";
+
+const SOCIAL_LABELS: [RegExp, string][] = [
+  [/instagram\.com/i, "Instagram"],
+  [/facebook\.com/i, "Facebook"],
+  [/(twitter|x)\.com/i, "X"],
+  [/tiktok\.com/i, "TikTok"],
+  [/linkedin\.com/i, "LinkedIn"],
+];
+
+/** Facts for a business without a website, from what the owner typed in. */
+export function factsFromDetails(d: SampleDetails): SiteFacts {
+  const offers = d.offers.split("\n").map((x) => x.replace(/^[-•*\s]+/, "").trim()).filter(Boolean).slice(0, 20);
+  const place = [d.city, d.country].filter(Boolean).join(", ");
+  const social = SOCIAL_LABELS.find(([re]) => re.test(d.socialUrl));
+  const digits = d.whatsapp.replace(/\D/g, "") || (d.phone.trim().startsWith("+") ? d.phone.replace(/\D/g, "") : "");
+  return {
+    url: d.mapsUrl || d.socialUrl || "",
+    finalUrl: d.mapsUrl || d.socialUrl || "",
+    name: d.name,
+    title: [d.name, place].filter(Boolean).join(", "),
+    description: d.about,
+    logo: "",
+    images: d.images,
+    colors: d.color ? [d.color.toLowerCase()] : [],
+    phones: d.phone ? [d.phone] : [],
+    whatsapp: digits,
+    email: d.email,
+    address: d.address || place,
+    socials: social && d.socialUrl ? [{ label: social[1], url: d.socialUrl }] : [],
+    rating: null,
+    schemaTypes: [],
+    cuisine: [],
+    headings: offers,
+    sentences: d.about ? d.about.split(/(?<=[.!?])\s+/).filter(Boolean) : [],
+    links: { order: "", book: "", menu: "" },
+    securityIssue: "",
+    source: "details",
+  };
+}
 
 /** Guess the business type from its structured data and its own words. */
 export function guessType(facts: SiteFacts): BusinessType {
@@ -93,6 +132,19 @@ function shortLabel(heading: string) {
 /** Copy without Gemini: built only from the site's own headings and sentences. */
 function plainCopy(facts: SiteFacts, type: BusinessType): z.infer<typeof copySchema> {
   const kind = PLANNER_FOR[type];
+  if (facts.source === "details") {
+    return {
+      headline: facts.name,
+      lead: facts.description || `${facts.name}${facts.address ? `, ${facts.address}` : ""}.`,
+      pickerTitle: type === "restaurant" ? "What are you in the mood for?" : "What are you looking for?",
+      highlights: facts.headings.length
+        ? [{ title: "What we offer", heading: "What we offer", text: facts.sentences[0] ?? "", items: facts.headings.slice(0, 8) }]
+        : [],
+      promises: facts.sentences.slice(0, 3).map((s) => ({ title: `${s.split(/[,.]/)[0].split(" ").slice(0, 4).join(" ")}.`, text: s.split(" ").length <= 6 ? "" : s })),
+      plannerTitle: PLANNER_COPY[kind].title,
+      plannerLead: PLANNER_COPY[kind].lead,
+    };
+  }
   const groups = facts.headings.filter((h) => h.split(" ").length <= 6 && !/\d/.test(h) && !/welcome|contact|about|copyright|follow|news|blog|event|newsletter|subscribe/i.test(h)).slice(0, 4);
   return {
     headline: facts.headings[0]?.slice(0, 80) || facts.name,
@@ -108,7 +160,7 @@ function plainCopy(facts: SiteFacts, type: BusinessType): z.infer<typeof copySch
       // Skip addresses and shouting; keep plain statements about the business.
       .filter((x) => x.length < 160 && x !== x.toUpperCase() && !/\b(road|street|close|avenue|ave|crescent|lane|plot|p\.?o\.? box)\b/i.test(x))
       .slice(0, 3)
-      .map((s) => ({ title: `${s.split(/[,.]/)[0].split(" ").slice(0, 4).join(" ")}.`, text: s })),
+      .map((s) => ({ title: `${s.split(/[,.]/)[0].split(" ").slice(0, 4).join(" ")}.`, text: s.split(" ").length <= 6 ? "" : s })),
     plannerTitle: PLANNER_COPY[kind].title,
     plannerLead: PLANNER_COPY[kind].lead,
   };
@@ -125,6 +177,9 @@ export async function writeCopy(facts: SiteFacts, type: BusinessType) {
   if (!hasGemini()) return plainCopy(facts, type);
   const kind = PLANNER_FOR[type];
   const input = [
+    facts.source === "details"
+      ? "This business has no website yet. The facts below were noted by the developer from their listing and conversations. Headings are the things they offer."
+      : "",
     `Business type: ${type}. Planner: ${kind} (${PLANNER_COPY[kind].title}).`,
     `Name: ${facts.name}`,
     `Page title: ${facts.title}`,
@@ -200,7 +255,12 @@ export async function buildContent(facts: SiteFacts, type: BusinessType): Promis
       whatsapp,
       email: facts.email,
       address: facts.address,
-      mapsUrl: facts.address ? `https://maps.google.com/?q=${encodeURIComponent(`${facts.name} ${facts.address}`)}` : "",
+      mapsUrl:
+        facts.source === "details" && /google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(facts.url)
+          ? facts.url
+          : facts.address
+            ? `https://maps.google.com/?q=${encodeURIComponent(`${facts.name} ${facts.address}`)}`
+            : "",
       socials: facts.socials,
     },
   };

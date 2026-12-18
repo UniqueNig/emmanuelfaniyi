@@ -85,7 +85,33 @@ export type SiteFacts = {
   links: { order: string; book: string; menu: string };
   /** A problem a visitor would notice, such as a broken security certificate. */
   securityIssue: string;
+  /** "details" when the business has no website and the owner typed the facts in. */
+  source?: "website" | "details";
 };
+
+const optionalUrl = z.union([z.literal(""), z.url("Enter a full link, starting with https://")]);
+
+/** For a business without a website: the facts the owner knows about them. */
+export const detailsSchema = z.object({
+  name: z.string().trim().min(1, "Add the business name").max(80),
+  businessType: z.enum(BUSINESS_TYPES),
+  city: z.string().trim().max(80).default(""),
+  country: z.string().trim().max(60).default(""),
+  phone: z.string().trim().max(30).default(""),
+  whatsapp: z.string().trim().max(20).default(""),
+  email: z.union([z.literal(""), z.email("That email doesn't look right")]).default(""),
+  address: z.string().trim().max(160).default(""),
+  mapsUrl: optionalUrl.default(""),
+  socialUrl: optionalUrl.default(""),
+  /** One per line: dishes, services or products. */
+  offers: z.string().trim().max(1500).default(""),
+  /** What makes them special, in the owner's words. */
+  about: z.string().trim().max(800).default(""),
+  images: z.array(z.url()).max(8).default([]),
+  color: z.union([z.literal(""), z.string().regex(/^#[0-9a-f]{6}$/i, "Use a colour like #c4381e")]).default(""),
+});
+
+export type SampleDetails = z.infer<typeof detailsSchema>;
 
 export type SampleSummary = {
   id: string;

@@ -29,6 +29,17 @@ export function renderSample(content: SampleContent, opts: { type: BusinessType;
   const phone = c.contact.phones[0] ?? "";
   const waDigits = c.contact.whatsapp || (phone.startsWith("+") ? phone.replace(/\D/g, "") : "");
   const firstLink = c.primaryLink.url ? c.primaryLink : c.secondaryLink;
+  const initials =
+    c.name
+      .replace(/[^\p{L}\p{N}\s&]/gu, "")
+      .split(/\s+/)
+      .filter((w) => w && !/^(the|and|&|of|ltd|limited)$/i.test(w))
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join("") || c.name.slice(0, 1).toUpperCase();
+  const ratingBadge = c.rating
+    ? `<span class="rating"><b>${c.rating.value}★</b><span>${c.rating.count ? `${c.rating.count.toLocaleString("en")} reviews` : "Customer rating"}</span></span>`
+    : "";
 
   const picker = c.highlights.length
     ? `<section class="pick" id="offer"><div class="wrap">
@@ -120,6 +131,13 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper
 .hero-pic.cutout::before{content:"";position:absolute;inset:4%;border-radius:50%;background:#fff;box-shadow:0 40px 70px rgba(0,0,0,.25)}
 .hero-pic.cutout img{position:relative;width:100%;height:100%;object-fit:contain}
 .hero-pic.photo img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:28px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.hero-pic.mark{aspect-ratio:1;display:grid;place-items:center;align-content:center;gap:14px;border-radius:50%;background:var(--accent);color:var(--primary);box-shadow:inset 0 0 0 14px color-mix(in srgb,var(--primary) 35%,transparent),0 40px 70px rgba(0,0,0,.25);text-align:center;padding:12%}
+.mark-letters{font-family:var(--display);font-size:clamp(90px,14vw,190px);line-height:.85;letter-spacing:-.02em}
+.mark-name{font-size:clamp(14px,1.3vw,17px);font-weight:600;color:#fff;opacity:.9;max-width:24ch}
+.panel.noimg{grid-template-columns:minmax(0,1fr)}
+.panel.noimg .panel-pic{display:none}
+.panel.noimg .items{columns:2;column-gap:32px}
+.panel.noimg .items li{break-inside:avoid}
 .rating{position:absolute;right:-6px;top:4%;background:var(--accent);color:#fff;border-radius:18px;padding:12px 16px;text-decoration:none;line-height:1.25;box-shadow:0 14px 30px rgba(0,0,0,.3)}
 .rating b{display:block;font-family:var(--display);font-size:28px}
 .rating span{font-size:13px}
@@ -179,6 +197,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 }
 @media (max-width:600px){
   body{font-size:16px}
+  .panel.noimg .items{columns:1}
   .nav .btn{display:none}
   .promise-grid{grid-template-columns:minmax(0,1fr);gap:32px}
   .pick,.plan,.visit{padding:64px 0}
@@ -216,10 +235,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   </div>
   ${
     c.heroImage
-      ? `<div class="hero-pic ${isCutout(c.heroImage) ? "cutout" : "photo"}"><img src="${safeUrl(c.heroImage)}" alt="${esc(c.name)}">${
-          c.rating ? `<span class="rating"><b>${c.rating.value}★</b><span>${c.rating.count ? `${c.rating.count.toLocaleString("en")} reviews` : "Customer rating"}</span></span>` : ""
-        }</div>`
-      : ""
+      ? `<div class="hero-pic ${isCutout(c.heroImage) ? "cutout" : "photo"}"><img src="${safeUrl(c.heroImage)}" alt="${esc(c.name)}">${ratingBadge}</div>`
+      : `<div class="hero-pic mark" aria-hidden="true"><span class="mark-letters">${esc(initials)}</span><span class="mark-name">${esc(c.name)}</span>${ratingBadge}</div>`
   }
 </div></section>
 ${picker}
@@ -275,6 +292,7 @@ ${promises}
       pic.replaceChildren();
       pic.className = "panel-pic" + (/\\.png(\\?|$)/i.test(h.image) ? "" : " photo");
       if (h.image) pic.append(el("img", { src: h.image, alt: h.heading || h.title }));
+      $("panel").classList.toggle("noimg", !h.image);
       $("panel-heading").textContent = h.heading || h.title;
       $("panel-text").textContent = h.text;
       $("panel-items").replaceChildren(...h.items.map((t) => el("li", { textContent: t })));
