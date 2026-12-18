@@ -16,6 +16,8 @@ const NEVER_REWRITE_PREFIXES = [
   "/dashboard",
   "/platform",
   "/studio",
+  // Static client concept pages served from public/samples.
+  "/samples",
   "/welcome",
   "/forgot-password",
   "/reset-password",

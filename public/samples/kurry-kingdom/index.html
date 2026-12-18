@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kurry Kingdom Kigali · Homepage concept</title>
+<meta name="description" content="Homepage concept for Kurry Kingdom, Kacyiru, Kigali. Prepared by Emmanuel Faniyi.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b0320;--navy2:#1a1033;--gold:#ffbb0e;--gold2:#ffd45c;--cream:#fcfaf6;--ink:#16110d;--muted:#5f5850;--line:#e6dfd5;--green:#25d366}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.concept{background:var(--gold);color:var(--navy);font-size:13px;font-weight:600;text-align:center;padding:7px 12px}
+header{position:sticky;top:0;z-index:20;background:rgba(11,3,32,.94);backdrop-filter:blur(10px);color:#fff}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Playfair Display",serif;font-size:21px;font-weight:700}
+.brand img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+nav.links{display:flex;gap:26px;font-size:14px}
+nav.links a{text-decoration:none;opacity:.85}
+nav.links a:hover{opacity:1;color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:transform .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-line{border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.btn-wa{background:var(--green);color:#06331a}
+.btn-dark{background:var(--navy);color:#fff}
+.hero{background:radial-gradient(120% 90% at 85% 20%,#2b1a52 0%,var(--navy) 60%);color:#fff;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:40px;padding:72px 0 84px}
+.kicker{display:inline-block;color:var(--gold);font-weight:600;font-size:14px;margin-bottom:14px}
+.hero h1{font-size:clamp(38px,5.4vw,62px)}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lead{max-width:540px;margin:18px 0 28px;color:#d9d3e6;font-size:17px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.proof{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:30px;font-size:14px;color:#cfc8de}
+.proof b{color:#fff}
+.stars{color:var(--gold);letter-spacing:1px}
+.plate{position:relative;aspect-ratio:1;max-width:520px;margin-left:auto}
+.plate::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,var(--gold2) 0%,var(--gold) 45%,#c98a00 100%);box-shadow:0 30px 80px rgba(255,187,14,.25)}
+.plate img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
+.plate .badge{position:absolute;left:0;bottom:8%;background:#fff;color:var(--ink);border-radius:16px;padding:12px 16px;font-size:14px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.plate .badge b{display:block;font-family:"Playfair Display",serif;font-size:18px}
+.festive{background:var(--gold);color:var(--navy)}
+.festive .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;padding-bottom:16px;font-weight:600}
+section{padding:84px 0}
+.eyebrow{color:#b37f00;font-weight:600;font-size:14px;margin-bottom:10px}
+.section-title{font-size:clamp(30px,3.6vw,42px);max-width:680px}
+.section-lead{color:var(--muted);max-width:640px;margin:14px 0 0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(22,17,13,.06);display:flex;flex-direction:column}
+.card .pic{background:linear-gradient(160deg,#fff4d6,#ffe3a1);aspect-ratio:4/3;display:grid;place-items:center;padding:14px}
+.card .pic img{max-height:100%;object-fit:contain}
+.card .body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:21px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.card a{margin-top:auto;font-weight:600;font-size:14px;color:#8a6200;text-decoration:none}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.photo{border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(22,17,13,.18)}
+.photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.promises{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.promise{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.promise b{display:block;font-size:15px;margin-bottom:2px}
+.promise span{color:var(--muted);font-size:14px}
+.menu-band{background:var(--navy);color:#fff}
+.menu-band .section-lead{color:#cfc8de}
+.menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:36px}
+.menu-link{display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:16px;background:var(--navy2);border:1px solid #2d2350;text-decoration:none}
+.menu-link:hover{border-color:var(--gold)}
+.menu-link b{font-family:"Playfair Display",serif;font-size:19px;color:var(--gold)}
+.menu-link span{color:#cfc8de;font-size:14px}
+.visit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:start}
+.contact{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row .ic{flex:none;width:36px;height:36px;border-radius:10px;background:#fff4d6;display:grid;place-items:center;font-size:17px}
+.row small{display:block;color:var(--muted);font-size:13px}
+.row a{text-decoration:none;font-weight:600}
+.socials{display:flex;flex-wrap:wrap;gap:10px}
+.socials a{padding:8px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14px}
+footer{background:var(--navy);color:#bdb4d0;font-size:14px;padding:36px 0 110px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.dock{display:none}
+@media(max-width:960px){
+ nav.links{display:none}
+ .hero-grid,.split,.visit{grid-template-columns:minmax(0,1fr)}
+ .hero-grid{padding:48px 0 60px;gap:24px}
+ .plate{max-width:340px;margin:0 auto}
+ .cards,.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .bar .btn{display:none}
+ .cards,.menu-grid,.promises{grid-template-columns:minmax(0,1fr)}
+ section{padding:60px 0}
+ .dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy);border-top:1px solid #2d2350;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+ .dock a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;text-decoration:none;font-size:12px;font-weight:500;padding:6px 0;min-height:44px}
+ .dock a span{font-size:18px}
+ .dock a.main{color:var(--gold)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="concept">Homepage concept prepared by Emmanuel Faniyi for Kurry Kingdom · not the live website</div>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="https://kurrykingdom.rw/assets/img/logo.jpg" alt="Kurry Kingdom logo">Kurry Kingdom</a>
+    <nav class="links" aria-label="Main">
+      <a href="#signatures">Signatures</a>
+      <a href="#menu">Menu</a>
+      <a href="#story">Our kitchen</a>
+      <a href="#visit">Visit us</a>
+    </nav>
+    <a class="btn btn-gold" href="https://order.tmbill.com/outlet/20432833120815/ReserveTable/" target="_blank" rel="noreferrer">Reserve a table</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" style="padding:0">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="kicker">Fine Indian dining · Kacyiru, Kigali</span>
+        <h1>Freshly ground spices. <em>Cooked to order.</em> No MSG, ever.</h1>
+        <p class="lead">Charcoal tandoor grills, velvety curries and fragrant dum biryani, made fresh in Kacyiru and spiced exactly how you like it, from mild to extra hot.</p>
+        <div class="ctas">
+          <a class="btn btn-gold" href="https://order.kurrykingdom.rw/outlet/20432833120815" target="_blank" rel="noreferrer">Order for delivery</a>
+          <a class="btn btn-line" href="https://order.tmbill.com/outlet/20432833120815/ReserveTable/" target="_blank" rel="noreferrer">Reserve a table</a>
+          <a class="btn btn-wa" href="https://wa.me/250787605789" target="_blank" rel="noreferrer">WhatsApp us</a>
+        </div>
+        <div class="proof">
+          <span><span class="stars">★★★★★</span> <b>4.6</b> from 1,349 Google reviews</span>
+          <span><b>Zero MSG</b> · 100% freshly ground spices</span>
+        </div>
+      </div>
+      <div class="plate">
+        <img src="https://kurrykingdom.rw/assets/img/home-one/banner/banner-3-removebg-preview.png" alt="Hyderabadi dum biryani at Kurry Kingdom">
+        <div class="badge"><b>Hyderabadi Dum Biryani</b>Saffron, slow-cooked, fragrant</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="festive">
+    <div class="wrap">
+      <span>❄ Christmas &amp; New Year feasts in Kacyiru. Tables fill up fast.</span>
+      <a class="btn btn-dark" style="min-height:42px" href="https://order.tmbill.com/outlet/20432833120815/ReserveTable/" target="_blank" rel="noreferrer">Book your festive table</a>
+    </div>
+  </div>
+
+  <section id="signatures">
+    <div class="wrap">
+      <p class="eyebrow">Why Kigali keeps coming back</p>
+      <h2 class="section-title">Four kitchens of flavour, one table</h2>
+      <p class="section-lead">From the clay oven to the wok, every dish is cooked fresh when you order it.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="pic"><img src="https://kurrykingdom.rw/assets/img/home-one/banner/banner-1-removebg-preview.png" alt="Tandoori specialities" loading="lazy"></div>
+          <div class="body"><h3>Clay oven tandoor</h3><p>Murgh malai tikka, tandoori chicken, mutton seekh kababs and sharing platters roasted over live embers.</p><a href="https://kurrykingdom.rw/food-menu.php#tandoor-grills" target="_blank" rel="noreferrer">See the grills →</a></div>
+        </article>
+        <article class="card">
+          <div class="pic"><img src="https://kurrykingdom.rw/assets/img/home-one/banner/banner-2-removebg-preview.png" alt="Butter chicken with naan" loading="lazy"></div>
+          <div class="body"><h3>Curries &amp; biryani</h3><p>Butter chicken, mutton rogan josh, dal makhani and saffron Hyderabadi dum biryani.</p><a href="https://kurrykingdom.rw/food-menu.php#nonveg-curries" target="_blank" rel="noreferrer">See the curries →</a></div>
+        </article>
+        <article class="card">
+          <div class="pic"><img src="https://kurrykingdom.rw/assets/img/home-one/banner/banner-4-removebg-preview.png" alt="Paneer tikka" loading="lazy"></div>
+          <div class="body"><h3>40+ vegetarian dishes</h3><p>Paneer, kofta, chaat and garden-fresh Rwandan vegetables, with stone-fired garlic and cheese naans.</p><a href="https://kurrykingdom.rw/food-menu.php#veg-curries" target="_blank" rel="noreferrer">See vegetarian →</a></div>
+        </article>
+        <article class="card">
+          <div class="pic"><img src="https://kurrykingdom.rw/assets/img/home-one/banner/banner-5-removebg-preview.png" alt="Indo-Chinese wok starters" loading="lazy"></div>
+          <div class="body"><h3>Bar, café &amp; catering</h3><p>Cold-pressed juices, mango lassi, cocktails and wines, plus group and corporate catering across Kigali.</p><a href="https://kurrykingdom.rw/drink-menu.php" target="_blank" rel="noreferrer">See drinks →</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="story" style="padding-top:0">
+    <div class="wrap split">
+      <div class="photo"><img src="https://kurrykingdom.rw/assets/img/home-three/about1.jpg" alt="Inside Kurry Kingdom, Kacyiru" loading="lazy"></div>
+      <div>
+        <p class="eyebrow">Our kitchen</p>
+        <h2 class="section-title">Indian fine dining is never rushed, and you can taste it</h2>
+        <p class="section-lead">Every spice blend is roasted and ground in-house for deep aroma rather than overwhelming heat. Classic North Indian dishes sit alongside our chefs' own creations.</p>
+        <div class="promises">
+          <div class="promise"><b>Zero MSG</b><span>In every single dish.</span></div>
+          <div class="promise"><b>Ground in-house</b><span>Spices roasted fresh each day.</span></div>
+          <div class="promise"><b>Your spice level</b><span>Mild to extra hot, just ask.</span></div>
+          <div class="promise"><b>Cooked to order</b><span>Nothing sits waiting under a lamp.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" class="menu-band">
+    <div class="wrap">
+      <p class="eyebrow" style="color:var(--gold)">Menus</p>
+      <h2 class="section-title">Browse the full menu before you arrive</h2>
+      <p class="section-lead">Search the food and drinks menus online, or save the PDFs to your phone.</p>
+      <div class="menu-grid">
+        <a class="menu-link" href="https://kurrykingdom.rw/food-menu.php" target="_blank" rel="noreferrer"><b>Food menu</b><span>Filter by category and search</span></a>
+        <a class="menu-link" href="https://kurrykingdom.rw/drink-menu.php" target="_blank" rel="noreferrer"><b>Drinks &amp; bar</b><span>Juices, cocktails, wines, coffee</span></a>
+        <a class="menu-link" href="https://kurrykingdom.rw/assets/pdf/KK%20FOOD%20MENU.pdf" target="_blank" rel="noreferrer"><b>Food PDF</b><span>Save the full menu offline</span></a>
+        <a class="menu-link" href="https://kurrykingdom.rw/assets/pdf/KK%20%20DRINKS%20MENU.pdf" target="_blank" rel="noreferrer"><b>Drinks PDF</b><span>Bar and cellar list</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit">
+    <div class="wrap visit">
+      <div>
+        <p class="eyebrow">Visit us</p>
+        <h2 class="section-title">House No. 24, KG 5 Ave, Kacyiru</h2>
+        <p class="section-lead">Easy parking and central access in Kacyiru. Call ahead for directions, group bookings or catering.</p>
+        <div class="ctas" style="margin-top:24px">
+          <a class="btn btn-dark" href="https://maps.google.com/?q=Kurry+Kingdom+Kacyiru+Kigali" target="_blank" rel="noreferrer">Get directions</a>
+          <a class="btn btn-gold" href="https://order.tmbill.com/outlet/20432833120815/ReserveTable/" target="_blank" rel="noreferrer">Reserve a table</a>
+        </div>
+      </div>
+      <div class="contact">
+        <div class="row"><span class="ic">📞</span><div><small>Call</small><a href="tel:+250787605789">+250 787 605 789</a> · <a href="tel:+250737605789">+250 737 605 789</a></div></div>
+        <div class="row"><span class="ic">💬</span><div><small>WhatsApp</small><a href="https://wa.me/250787605789" target="_blank" rel="noreferrer">Message us on WhatsApp</a></div></div>
+        <div class="row"><span class="ic">✉️</span><div><small>Email</small><a href="mailto:kingdomkurry@gmail.com">kingdomkurry@gmail.com</a></div></div>
+        <div class="socials">
+          <a href="https://www.instagram.com/kurrykingdom.rw/" target="_blank" rel="noreferrer">Instagram</a>
+          <a href="https://www.facebook.com/KurryKingdomRwanda" target="_blank" rel="noreferrer">Facebook</a>
+          <a href="https://twitter.com/kurrykingdom" target="_blank" rel="noreferrer">X (Twitter)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© Kurry Kingdom Restaurant, Bar &amp; Café · Kacyiru, Kigali</span>
+    <span>Concept design by Emmanuel Faniyi · emmanuelfaniyi.vercel.app</span>
+  </div>
+</footer>
+
+<nav class="dock" aria-label="Quick actions">
+  <a class="main" href="https://order.kurrykingdom.rw/outlet/20432833120815" target="_blank" rel="noreferrer"><span>🛵</span>Order</a>
+  <a href="https://order.tmbill.com/outlet/20432833120815/ReserveTable/" target="_blank" rel="noreferrer"><span>📅</span>Reserve</a>
+  <a href="https://wa.me/250787605789" target="_blank" rel="noreferrer"><span>💬</span>WhatsApp</a>
+  <a href="tel:+250787605789"><span>📞</span>Call</a>
+</nav>
+
+</body>
+</html>
